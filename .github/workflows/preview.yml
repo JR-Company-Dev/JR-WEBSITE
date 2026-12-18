@@ -1,0 +1,71 @@
+name: Astro preview - new.josuarahn.com
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: jr-preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+      - name: Check preview robots directives
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          assert Path("dist/index.html").is_file()
+          for page in Path("dist").rglob("*.html"):
+              if '<meta name="robots" content="noindex, nofollow">' not in page.read_text():
+                  raise SystemExit(f"Missing preview directives in {page}")
+          PY
+      - name: Explain pending target
+        if: vars.JR_PREVIEW_DIR == ''
+        run: echo "::notice::Build only. Confirm the FTP folder for new.josuarahn.com and set JR_PREVIEW_DIR."
+      - name: Upload static files over explicit FTPS
+        if: github.ref == 'refs/heads/main' && vars.JR_PREVIEW_DIR != ''
+        env:
+          HOST: ${{ secrets.FTP_SERVER }}
+          USERNAME: ${{ secrets.FTP_USERNAME }}
+          PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          TARGET: ${{ vars.JR_PREVIEW_DIR }}
+        run: |
+          python3 - <<'PY'
+          import os, ssl
+          from ftplib import FTP_TLS, error_perm
+          from pathlib import Path
+          env = os.environ
+          target = env["TARGET"].strip()
+          if not target or ".." in target.split("/"):
+              raise SystemExit("Invalid preview directory")
+          root = Path("dist")
+          files = [p for p in root.rglob("*") if p.is_file()]
+          with FTP_TLS(context=ssl.create_default_context(), timeout=30) as ftp:
+              ftp.connect(env["HOST"], 21)
+              ftp.login(env["USERNAME"], env["PASSWORD"])
+              ftp.prot_p()
+              ftp.cwd(target)
+              base = ftp.pwd()
+              for path in sorted(files, key=lambda p: (p.suffix == ".html", p == root / "index.html")):
+                  ftp.cwd(base)
+                  for folder in path.relative_to(root).parts[:-1]:
+                      try:
+                          ftp.cwd(folder)
+                      except error_perm:
+                          ftp.mkd(folder)
+                          ftp.cwd(folder)
+                  with path.open("rb") as data:
+                      ftp.storbinary("STOR " + path.name, data)
+          PY
+          curl --fail --silent --show-error --retry 2 "https://new.josuarahn.com/?build=$GITHUB_SHA" -o "$RUNNER_TEMP/preview.html"
+          cmp dist/index.html "$RUNNER_TEMP/preview.html"
