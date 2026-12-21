@@ -30,15 +30,44 @@ jobs:
                   raise SystemExit(f"Missing preview directives in {page}")
           PY
       - name: Explain pending target
-        if: vars.JR_PREVIEW_DIR == ''
-        run: echo "::notice::Build only. Confirm the FTP folder for new.josuarahn.com and set JR_PREVIEW_DIR."
-      - name: Upload static files over explicit FTPS
-        if: github.ref == 'refs/heads/main' && vars.JR_PREVIEW_DIR != ''
+        if: vars.FTP_SERVER_DIR == ''
+        run: echo "::notice::Build only. Confirm the FTP folder for new.josuarahn.com and set FTP_SERVER_DIR."
+      - name: Check FTPS login and directory without writing
+        if: github.ref == 'refs/heads/main' && vars.FTP_SERVER_DIR != ''
         env:
           HOST: ${{ secrets.FTP_SERVER }}
           USERNAME: ${{ secrets.FTP_USERNAME }}
           PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          TARGET: ${{ vars.JR_PREVIEW_DIR }}
+          TARGET: ${{ vars.FTP_SERVER_DIR }}
+        run: |
+          python3 - <<'PY'
+          import os, ssl
+          from ftplib import FTP_TLS
+          target = os.environ["TARGET"].strip()
+          if not target or ".." in target.split("/"):
+              raise SystemExit("Invalid preview directory")
+          stage = "connection"
+          try:
+              with FTP_TLS(context=ssl.create_default_context(), timeout=20) as ftp:
+                  ftp.connect(os.environ["HOST"], 21)
+                  stage = "TLS"
+                  ftp.auth()
+                  stage = "login"
+                  ftp.login(os.environ["USERNAME"], os.environ["PASSWORD"])
+                  ftp.prot_p()
+                  stage = "target directory"
+                  ftp.cwd(target)
+                  ftp.pwd()
+          except Exception as exc:
+              raise SystemExit(f"FTPS check failed at {stage}: {type(exc).__name__}")
+          PY
+      - name: Upload static files over explicit FTPS
+        if: github.ref == 'refs/heads/main' && vars.FTP_SERVER_DIR != '' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[check-only]')))
+        env:
+          HOST: ${{ secrets.FTP_SERVER }}
+          USERNAME: ${{ secrets.FTP_USERNAME }}
+          PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          TARGET: ${{ vars.FTP_SERVER_DIR }}
         run: |
           python3 - <<'PY'
           import os, ssl
