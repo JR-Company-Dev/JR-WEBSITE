@@ -29,16 +29,35 @@ jobs:
               if '<meta name="robots" content="noindex, nofollow">' not in page.read_text():
                   raise SystemExit(f"Missing preview directives in {page}")
           PY
+      - name: Check preview directory setting
+        id: directory
+        env:
+          DIRECTORY_VAR: ${{ vars.FTP_SERVER_DIR }}
+          DIRECTORY_SECRET: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          python3 - <<'PY'
+          import os
+          var = os.environ["DIRECTORY_VAR"].strip()
+          secret = os.environ["DIRECTORY_SECRET"].strip()
+          if var and secret and var != secret:
+              raise SystemExit("Conflicting FTP_SERVER_DIR settings")
+          source = "variable" if var else "secret" if secret else "missing"
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("source=" + source, file=out)
+          PY
+      - name: Directory supplied as secret
+        if: steps.directory.outputs.source == 'secret'
+        run: echo "FTP_SERVER_DIR secret available for read-only check"
       - name: Explain pending target
-        if: vars.FTP_SERVER_DIR == ''
+        if: steps.directory.outputs.source == 'missing'
         run: echo "::notice::Build only. Confirm the FTP folder for new.josuarahn.com and set FTP_SERVER_DIR."
       - name: Check FTPS login and directory without writing
-        if: github.ref == 'refs/heads/main' && vars.FTP_SERVER_DIR != ''
+        if: github.ref == 'refs/heads/main' && steps.directory.outputs.source != 'missing'
         env:
           HOST: ${{ secrets.FTP_SERVER }}
           USERNAME: ${{ secrets.FTP_USERNAME }}
           PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          TARGET: ${{ vars.FTP_SERVER_DIR }}
+          TARGET: ${{ vars.FTP_SERVER_DIR || secrets.FTP_SERVER_DIR }}
         run: |
           python3 - <<'PY'
           import os, ssl
