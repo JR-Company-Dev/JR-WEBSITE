@@ -36,7 +36,7 @@ jobs:
                   raise SystemExit(f"Missing preview directives in {page}")
           PY
       - name: Read-only FTPS comparison from login directory
-        if: github.ref == 'refs/heads/main' && (inputs.target == 'check-only' || inputs.target == 'login-directory' || contains(github.event.head_commit.message, '[check-only]'))
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && github.event.before == '82ef7bfcdd0aee56d42ecc6db2b8ed972f084198' && github.event.head_commit.message == 'Publish diagonal type test on new.josuarahn.com') || inputs.target == 'check-only' || inputs.target == 'login-directory' || contains(github.event.head_commit.message, '[check-only]'))
         env:
           HOST: ${{ secrets.FTP_SERVER }}
           USERNAME: ${{ secrets.FTP_USERNAME }}
@@ -88,14 +88,14 @@ jobs:
               raise SystemExit("CHECK: ambiguous login directory")
           PY
       - name: Upload static files over explicit FTPS
-        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && (inputs.target == 'configured-directory' || inputs.target == 'login-directory')
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && github.event.before == '82ef7bfcdd0aee56d42ecc6db2b8ed972f084198' && github.event.head_commit.message == 'Publish diagonal type test on new.josuarahn.com') || (github.event_name == 'workflow_dispatch' && (inputs.target == 'configured-directory' || inputs.target == 'login-directory')))
         env:
           HOST: ${{ secrets.FTP_SERVER }}
           USERNAME: ${{ secrets.FTP_USERNAME }}
           PASSWORD: ${{ secrets.FTP_PASSWORD }}
           TARGET: ${{ vars.FTP_SERVER_DIR || secrets.FTP_SERVER_DIR }}
           SECRET_TARGET: ${{ secrets.FTP_SERVER_DIR }}
-          MODE: ${{ inputs.target }}
+          MODE: ${{ inputs.target || 'login-directory' }}
         run: |
           python3 - <<'PY'
           import os, ssl
