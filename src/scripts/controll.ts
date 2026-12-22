@@ -1,3 +1,4 @@
+import {offerings} from '../data/sections'
 import {setupPosts,coverUses} from './posts'
 import {projects as samples,services} from '../data/portfolio'
 import {media,setupMedia,importFiles} from './media'
@@ -5,7 +6,7 @@ type Pose=[number,number,number,number,number]
 type Points=[number,number,number,number]
 type Track={curve:number,keys:Record<number,Pose>,points?:Points}
 type Layer=Track & {kind:'title'|'text'|'asset',text:string[],art:number,mobile?:Track}
-type Project={title:string[],category:string,year:string,ready:boolean,collection:boolean,archive:boolean,example?:number}
+type Project={title:string[],category:string,year:string,ready:boolean,targets:string[],example?:number}
 type Scene={project?:Project,palette:number,layers:Layer[]}
 const get=<T extends HTMLElement=HTMLButtonElement>(id:string)=>document.getElementById(id) as T
 const select=(id:string)=>get<HTMLSelectElement>(id)
@@ -27,11 +28,25 @@ function initial(p?:Project):Scene{
 const key='jr-controll-draft-v2'
 let scenes:Scene[]=[initial(),...samples.map((sample,i)=>initial({
  title:[...sample.title],category:sample.service,year:String(sample.year),
- ready:true,collection:sample.featured,archive:true,example:i
+ ready:true,targets:[...(sample.featured?['collection']:[]),'archive','experimental',
+  ...offerings.filter(o=>o.title===sample.service).map(o=>o.slug)],example:i
 }))]
 try{
  const saved=JSON.parse(localStorage.getItem(key)||'null')
- if(Array.isArray(saved)&&saved.length&&saved.every((s,i)=>s.layers?.length&&(!i||s.project)))scenes=saved
+ if(Array.isArray(saved)&&saved.length&&saved.every((s,i)=>s.layers?.length&&(!i||s.project))){
+  // Retain explicit choices from the two-list editor. Only seed new
+  // destinations for the three original samples shown by the frontend.
+  for(const s of saved.slice(1)){
+   const p=s.project
+   if(Array.isArray(p.targets))continue
+   const seed=Number.isInteger(p.example)?scenes[p.example+1]?.project:undefined
+   p.targets=[...(p.collection?['collection']:[]),...(p.archive?['archive']:[]),
+    ...(seed?.targets??[]).filter(t=>t!=='collection'&&t!=='archive')]
+   delete p.collection
+   delete p.archive
+  }
+  scenes=saved
+ }
  else if(!saved){
   const old=JSON.parse(localStorage.getItem('jr-controll-draft-v1')||'null')
   if(Array.isArray(old)&&old.length===3&&old.every(s=>s.layers?.length)){
@@ -388,12 +403,13 @@ function updateModules(){
  menu.selectedIndex=moduleId
 }
 select('category').replaceChildren(...[...services,'Experimental','Persönliches Projekt'].map(s=>new Option(s)))
+const targets=Array.from(manager.querySelectorAll<HTMLInputElement>('input[data-target]'))
 const canSort=()=>group.value==='all'&&!search.value.trim()
 function matches(p:Project){
  const query=search.value.trim().toLowerCase(),filter=group.value
  if(![...p.title,p.category].join(' ').toLowerCase().includes(query))return false
  if(filter==='draft')return !p.ready
- if(filter==='archive'||filter==='collection')return p.ready&&p[filter]
+ if(filter!=='all')return p.ready&&p.targets.includes(filter)
  return true
 }
 function showProjects(){
@@ -406,8 +422,10 @@ function showProjects(){
   ids.push(i)
   const button=oldButtons[ids.length-1]??document.createElement('button'),number=document.createElement('span'),detail=document.createElement('small')
   number.textContent=String(i).padStart(2,'0')
-  detail.textContent=[p.category,p.year,p.ready?'Bereit':'Entwurf',p.collection?'Collection':'',p.archive?'Archive':''].filter(Boolean).join(' · ')
-  button.replaceChildren(number,titleOf(p),detail)
+  detail.textContent=[p.category,p.year,p.ready?'Bereit':'Entwurf'].filter(Boolean).join(' · ')
+  const destinations=document.createElement('small')
+  destinations.textContent='↗ '+(targets.filter(t=>p.targets.includes(t.id)).map(t=>t.dataset.target).join(' · ')||'Kein Ziel')
+  button.replaceChildren(number,titleOf(p),detail,destinations)
   button.dataset.project=String(i)
   button.onclick=()=>{chosen=i;showProjects()}
   if(!button.parentNode)list.append(button)
@@ -424,8 +442,7 @@ function showProjects(){
  inputField('projectYear').value=p.year
  select('category').value=p.category
  select('stage').selectedIndex=Number(p.ready)
- inputField('collection').checked=p.collection
- inputField('archive').checked=p.archive
+ for(const t of targets)t.checked=p.targets.includes(t.id)
  get('earlier').disabled=!canSort()||chosen===1
  get('later').disabled=!canSort()||chosen===scenes.length-1
  get('deleteProject').textContent='Entfernen'
@@ -444,7 +461,7 @@ get('createProject').onclick=()=>{
  clearFilters()
  changeProject(()=>{
   chosen=scenes.length
-  scenes.push(initial({title:['',''],category:services[0],year:'',ready:false,collection:false,archive:true}))
+  scenes.push(initial({title:['',''],category:services[0],year:'',ready:false,targets:['archive']}))
  })
  inputField('nameDE').focus()
 }
@@ -475,7 +492,7 @@ get('deleteProject').onclick=()=>{
   chosen=Math.min(chosen,scenes.length-1)
  })
 }
-for(const id of ['nameDE','nameEN','category','projectYear','collection','archive','stage']){
+for(const id of ['nameDE','nameEN','category','projectYear',...targets.map(t=>t.id),'stage']){
  const field=get<HTMLInputElement|HTMLSelectElement>(id)
  field.onchange=()=>{
   const p=scenes[chosen].project!
@@ -488,12 +505,12 @@ for(const id of ['nameDE','nameEN','category','projectYear','collection','archiv
   changeProject(()=>{
    p.title=[inputField('nameDE').value.trim(),inputField('nameEN').value.trim()]
    p.category=select('category').value;p.year=year
-   p.archive=inputField('archive').checked;p.collection=inputField('collection').checked
-   p.ready=select('stage').selectedIndex===1&&!!p.title[0]&&(p.collection||p.archive)
+   p.targets=targets.filter(t=>t.checked).map(t=>t.id)
+   p.ready=select('stage').selectedIndex===1&&!!p.title[0]&&p.targets.length>0
    if(!matches(p))clearFilters()
    const heading=scenes[chosen].layers.find(l=>l.kind==='title')
    if(heading)heading.text=[p.title[0],p.title[1]||p.title[0]]
   })
-  if(id==='stage'&&!p.ready&&(!p.title[0]||(!p.collection&&!p.archive)))get('projectNote').textContent='Für „Bereit“ einen deutschen Titel und mindestens eine Liste wählen.'
+  if(id==='stage'&&!p.ready&&(!p.title[0]||!p.targets.length))get('projectNote').textContent='Für „Bereit“ einen deutschen Titel und mindestens ein Ziel wählen.'
  }
 }

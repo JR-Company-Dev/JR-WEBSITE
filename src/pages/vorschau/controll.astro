@@ -1,4 +1,5 @@
 ---
+import {offerings} from '../../data/sections'
 import Brand from '../../components/Brand.astro'
 import Artwork from '../../components/Artwork.astro'
 import '../../styles/controll.css'
@@ -117,7 +118,8 @@ import '../../styles/controll.css'
  <div class="line"><h2 id="projectTitle">Projekte</h2><button id="closeProjects">Schließen ×</button></div>
  <div class="mediaTools">
   <input id="projectSearch" type="search" placeholder="Titel oder Kategorie suchen" aria-label="Projekte suchen"/>
-  <select id="group" aria-label="Projektansicht"><option value="all">Alle Projekte</option><option value="draft">Entwürfe</option><option value="collection">Collection · bereit</option><option value="archive">Archive · bereit</option></select>
+  <select id="group" aria-label="Projektansicht"><option value="all">Alle Projekte</option><option value="draft">Entwürfe</option><option value="collection">Collection · bereit</option><option value="archive">Archive · bereit</option><option value="experimental">Experimental · bereit</option>
+   <optgroup label="Leistungsseiten · bereit">{offerings.map(o=><option value={o.slug}>{o.title}</option>)}</optgroup></select>
   <button class="primary" id="createProject">+ Neues Projekt</button>
  </div>
  <p id="projectNote" role="status"></p>
@@ -132,8 +134,13 @@ import '../../styles/controll.css'
     <label>Jahr<input id="projectYear" inputmode="numeric" maxlength="4" placeholder="JJJJ"/></label>
    </div>
    <label>Status<select id="stage"><option>Entwurf</option><option>Bereit</option></select></label>
-   <div class="destinations"><label><input type="checkbox" id="collection"/> Collection</label><label><input type="checkbox" id="archive"/> Archive</label></div>
-   <p>„Bereit“ zeigt das Projekt in den ausgewählten lokalen Listen. Die Reihenfolge gilt für beide Listen.</p>
+   <fieldset class="destinations"><legend>Projektbereiche</legend>
+    {['Collection','Archive','Experimental'].map(name=><label><input type="checkbox" id={name.toLowerCase()} data-target={name}/> {name}</label>)}
+   </fieldset>
+   <fieldset class="destinations"><legend>Als Referenz auf Leistungsseiten</legend>
+    {offerings.map(o=><label><input type="checkbox" id={o.slug} data-target={o.title}/> {o.title}</label>)}
+   </fieldset>
+   <p>Mehrfachauswahl möglich. „Bereit“ zeigt das Projekt nur in den gewählten lokalen Listen. Die Kategorie bleibt unabhängig.</p>
    <div class="line"><button id="deleteProject">Entfernen</button><button class="primary" id="openProject">Im Editor öffnen →</button></div>
   </section>
  </div>
@@ -160,6 +167,6 @@ import '../../styles/controll.css'
  </div>
  <p id="storage"></p>
 </dialog>
-<footer><span>JR Controll · 0.5</span><span>Nur Testdaten · Keine Veröffentlichung</span><a href="/vorschau/">Zur Website ↗</a></footer>
+<footer><span>JR Controll · 0.6</span><span>Nur Testdaten · Keine Veröffentlichung</span><a href="/vorschau/">Zur Website ↗</a></footer>
 <script>import '../../scripts/controll'</script>
 </body></html>
