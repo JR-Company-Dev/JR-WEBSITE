@@ -1,0 +1,72 @@
+---
+import Brand from '../../components/Brand.astro'
+import Artwork from '../../components/Artwork.astro'
+import '../../styles/controll.css'
+---
+<!doctype html>
+<html lang="de">
+<head>
+ <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+ <meta name="robots" content="noindex, nofollow"/><title>JR Controll · Entwurf</title>
+ <link rel="icon" href="data:,"/>
+</head>
+<body>
+<header>
+ <div class="brand"><Brand/> JR Controll</div>
+ <div class="modes"><button id="standard" aria-pressed="true">Standard</button><button id="motion" aria-pressed="false">Motion</button></div>
+ <div class="actions"><span id="status" role="status">Lokaler Entwurf</span><button id="theme" title="Hell oder dunkel" aria-label="Hell oder dunkel">◐</button><button class="primary" id="preview">Vorschau</button></div>
+</header>
+<main>
+ <aside class="library">
+  <h2>Seitenstruktur</h2>
+  <select id="module" aria-label="Abschnitt"><option>Startseite · Hero</option><option>Collection · ALVE</option><option>Collection · Siegelring</option></select>
+  <h2>Ebenen <button id="add">+ Text</button></h2>
+  <div id="layers"></div>
+  <div class="line"><button id="raise">↑ Vor</button><button id="lower">↓ Zurück</button></div>
+  <hr/>
+  <h2>Medien <label class="picker">+ Import<input id="files" type="file" multiple accept="image/png,image/jpeg,image/webp,image/avif,video/mp4,video/webm,video/quicktime"/></label></h2>
+  <div id="bin">
+    <button data-art="0" aria-label="ALVE einsetzen"><Artwork index={0}/></button>
+    <button data-art="1" aria-label="Siegelring einsetzen"><Artwork index={1}/></button>
+    <button data-art="2" aria-label="Ornament einsetzen"><Artwork index={2}/></button>
+    <button data-art="3" aria-label="JR-Logo einsetzen"><Brand/></button>
+  </div>
+  <p>Per Klick oder Drag-and-drop einsetzen. Eigene Dateien bleiben bis zum Neuladen im Browser.</p>
+ </aside>
+ <section class="workspace">
+  <div class="toolbar">
+   <div><button id="undo" aria-label="Rückgängig" title="Rückgängig">↶</button><button id="redo" aria-label="Wiederholen" title="Wiederholen">↷</button></div>
+   <div><button id="desktop" aria-pressed="true">Desktop</button><button id="phone" aria-pressed="false">Mobil</button></div>
+   <select id="lang" aria-label="Sprache"><option>DE</option><option>EN</option></select>
+  </div>
+  <div class="pasteboard"><div id="board"></div></div>
+  <div class="caption"><span id="size">1440 × 900</span><span id="hint">Ebene auswählen und verschieben</span></div>
+  <section id="timeline" hidden>
+   <div class="line"><button id="play" class="primary">▶ Start</button><output id="time">0 %</output><button id="key">+ Keyframe</button><button id="unkey">Entfernen</button></div>
+   <div class="ruler">{[0,25,50,75,100].map(t=><span>{t}%</span>)}</div>
+   <input id="seek" aria-label="Scrollfortschritt" type="range" min="0" max="100" step="1" value="0"/>
+   <div id="keys"></div>
+  </section>
+ </section>
+ <aside class="inspector">
+  <h2>Eigenschaften</h2>
+  <label id="textField">Inhalt <textarea id="copy" rows="3" maxlength="160"></textarea></label>
+  <div id="transform">
+    {['X (%)','Y (%)','Größe (%)','Rotation (°)','Deckkraft (%)'].map((name,i)=><label>{name}<input data-index={i} type="number" step="1" min={[0,0,10,-360,0][i]} max={[100,100,300,360,100][i]}/></label>)}
+  </div>
+  <p id="poseInfo"></p>
+  <button id="remove">Ebene entfernen</button>
+  <hr/>
+  <label>Hintergrund<select id="palette"><option>Mother of Blue</option><option>White Spirit</option><option>Dark Black</option><option>Holy Yellow</option><option>Saint Red</option></select></label>
+  <div id="animation" hidden>
+   <hr/><h2>Bewegung</h2>
+   <label>Verlauf<select id="curve"><option>Linear</option><option>Sanft</option><option>Beschleunigen</option><option>Abbremsen</option></select></label>
+   <svg class="graph" viewBox="0 0 180 72"><path id="graph" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+   <p>Ein Keyframe speichert alle fünf Werte der Ebene am aktuellen Punkt.</p>
+  </div>
+  <hr/><button id="reset">Abschnitt zurücksetzen</button>
+ </aside>
+</main>
+<footer><span>JR Controll · 0.1</span><span>Nur Testdaten · Keine Veröffentlichung</span><a href="/vorschau/">Zur Website ↗</a></footer>
+<script>import '../../scripts/controll'</script>
+</body></html>
