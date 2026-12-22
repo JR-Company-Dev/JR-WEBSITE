@@ -25,13 +25,14 @@ import '../../styles/controll.css'
   <div class="line"><button id="raise">↑ Vor</button><button id="lower">↓ Zurück</button></div>
   <hr/>
   <h2>Medien <label class="picker">+ Import<input id="files" type="file" multiple accept="image/png,image/jpeg,image/webp,image/avif,video/mp4,video/webm,video/quicktime"/></label></h2>
+  <button id="browse">Mediathek öffnen ↗</button>
   <div id="bin">
     <button data-art="0" aria-label="ALVE einsetzen"><Artwork index={0}/></button>
     <button data-art="1" aria-label="Siegelring einsetzen"><Artwork index={1}/></button>
     <button data-art="2" aria-label="Ornament einsetzen"><Artwork index={2}/></button>
     <button data-art="3" aria-label="JR-Logo einsetzen"><Brand/></button>
   </div>
-  <p>Per Klick oder Drag-and-drop einsetzen. Eigene Dateien bleiben bis zum Neuladen im Browser.</p>
+  <p>Per Klick oder Drag-and-drop einsetzen. Eigene Dateien bleiben lokal in diesem Browser.</p>
  </aside>
  <section class="workspace">
   <div class="toolbar">
@@ -76,6 +77,27 @@ import '../../styles/controll.css'
   <hr/><button id="reset">Abschnitt zurücksetzen</button>
  </aside>
 </main>
-<footer><span>JR Controll · 0.2</span><span>Nur Testdaten · Keine Veröffentlichung</span><a href="/vorschau/">Zur Website ↗</a></footer>
+<dialog id="library" aria-labelledby="libraryTitle">
+ <div class="line"><h2 id="libraryTitle">Mediathek</h2><button id="closeLibrary">Schließen ×</button></div>
+ <div class="mediaTools">
+  <input id="findMedia" type="search" placeholder="Dateien suchen" aria-label="Dateien suchen"/>
+  <select id="folder" aria-label="Ordner"></select>
+  <select id="kind" aria-label="Medientyp"><option value="">Alle Typen</option><option value="image">Bilder</option><option value="video">Videos</option></select>
+  <button id="newFolder">+ Ordner</button><label class="picker primary">+ Import<input id="upload" type="file" multiple/></label>
+ </div>
+ <form id="folderForm" hidden><input id="folderName" placeholder="Ordnername" required maxlength="60" aria-label="Ordnername"/><button>Anlegen</button></form>
+ <p id="mediaStatus" role="status"></p>
+ <div class="mediaBody">
+  <div id="catalog"></div>
+  <div id="info" hidden>
+   <div id="mediaView"></div><h3 id="filename"></h3><p id="meta"></p>
+   <label id="moveLabel">Ordner<select id="moveTo"></select></label>
+   <div class="line"><button class="primary" id="place">Einsetzen</button><button id="discard">Löschen</button></div>
+   <p id="usage"></p>
+  </div>
+ </div>
+ <p id="storage"></p>
+</dialog>
+<footer><span>JR Controll · 0.3</span><span>Nur Testdaten · Keine Veröffentlichung</span><a href="/vorschau/">Zur Website ↗</a></footer>
 <script>import '../../scripts/controll'</script>
 </body></html>

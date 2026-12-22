@@ -1,4 +1,4 @@
-export {}
+import {media,setupMedia,importFiles} from './media'
 type Pose=[number,number,number,number,number]
 type Points=[number,number,number,number]
 type Track={curve:number,keys:Record<number,Pose>,points?:Points}
@@ -24,8 +24,6 @@ try{
  if(Array.isArray(saved)&&saved.length===3&&saved.every(s=>s.layers?.length))scenes=saved
 }catch{}
 let moduleId=0,active=scenes[0].layers.length-1,phone=false,motion=false,preview=false,time=0,frame=0
-let mediaId=4
-const media=new Map<number,{url:string,name:string,video:boolean}>()
 const scene=()=>scenes[moduleId]
 const current=()=>scene().layers[active]
 const lang=()=>select('lang').selectedIndex
@@ -40,9 +38,8 @@ function remember(){
 function status(text:string){get('status').textContent=text}
 function save(){
  try{
-  const data=scenes.map(s=>({...s,layers:s.layers.filter(l=>l.art<4)}))
-  localStorage.setItem(key,JSON.stringify(data))
-  status(scenes.some(s=>s.layers.some(l=>l.art>=4))?'Dateien nur temporär':'Lokal gespeichert')
+  localStorage.setItem(key,JSON.stringify(scenes))
+  status('Lokal gespeichert')
  }catch{status('Speichern nicht möglich')}
  get('undo').disabled=!undo.length;get('redo').disabled=!redo.length
 }
@@ -175,7 +172,7 @@ function inspector(){
  copy.value=l.text[lang()]||''
  get('lower').disabled=active===0
  get('raise').disabled=active===scene().layers.length-1
- get('remove').disabled=l.art<4 && scene().layers.filter(item=>item.art<4).length===1
+ get('remove').disabled=scene().layers.length===1
  const list=get('layers')
  list.replaceChildren()
  scene().layers.forEach((layer,i)=>{
@@ -207,6 +204,8 @@ function render(){
    }
    if(l.art===3)el.style.color=accent
    el.append(svg)
+  }else if(!media.has(l.art)){
+   el.textContent='Medium fehlt'
   }else{
    const item=media.get(l.art)!
    const node=item.video?document.createElement('video'):new Image()
@@ -268,19 +267,6 @@ function assetButton(b:HTMLButtonElement,id:number){
  b.ondragstart=e=>e.dataTransfer?.setData('application/x-jr-art',String(id))
  b.onclick=()=>insert(layer('asset',[],50,50,id))
 }
-bin.querySelectorAll('button').forEach((b,i)=>assetButton(b,i))
-function importFiles(files:FileList){
- for(const file of files){
-  if(!/^(image\/(png|jpeg|webp|avif)|video\/(mp4|webm|quicktime))$/.test(file.type)){status('Dateiformat nicht unterstützt');continue}
-  const id=mediaId++,url=URL.createObjectURL(file),video=file.type.startsWith('video/')
-  media.set(id,{url,video,name:file.name})
-  const b=document.createElement('button'),node=video?document.createElement('video'):new Image()
-  node.src=url;b.title=file.name;b.setAttribute('aria-label',file.name)
-  b.append(node);assetButton(b,id);bin.append(b)
- }
-}
-const input=get<HTMLInputElement>('files')
-input.onchange=()=>{if(input.files)importFiles(input.files);input.value=''}
 board.ondragover=e=>e.preventDefault()
 board.ondrop=e=>{
  e.preventDefault()
@@ -290,7 +276,7 @@ board.ondrop=e=>{
  const raw=data.getData('application/x-jr-art')
  if(!raw){importFiles(data.files);return}
  const id=Number(raw)
- if(!Number.isInteger(id)||id<0||id>=mediaId)return
+ if(!Number.isInteger(id)||id<0||!media.has(id))return
  const rect=board.getBoundingClientRect()
  insert(layer('asset',[],100*(e.clientX-rect.x)/rect.width,100*(e.clientY-rect.y)/rect.height,id))
 }
@@ -345,4 +331,19 @@ document.addEventListener('keydown',e=>{
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();get(e.shiftKey?'redo':'undo').click()}
 })
 get('undo').disabled=get('redo').disabled=true
-render()
+const main=get('board').closest('main')!
+main.inert=true
+setupMedia({
+ bind:assetButton,stop,
+ forget:id=>{
+  for(const stack of [undo,redo]){
+   for(let i=stack.length-1;i>=0;i--){
+    const previous:Scene[]=JSON.parse(stack[i]).scenes
+    if(previous.some(s=>s.layers.some(l=>l.art===id)))stack.splice(i,1)
+   }
+  }
+  get('undo').disabled=!undo.length;get('redo').disabled=!redo.length
+ },
+ place:id=>insert(layer('asset',[],50,50,id)),
+ uses:id=>scenes.flatMap((s,i)=>s.layers.some(l=>l.art===id)?[select('module').options[i].text]:[])
+}).finally(()=>{main.inert=false;render()})
