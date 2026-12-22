@@ -11,7 +11,7 @@ import Copy from './Copy.astro'
   <a class="project" href={projectUrl(p.slug)}>
    <div><small>{p.service}</small><h2><Copy pair={p.title}/></h2>
     <p><Copy pair={p.media}/> · <Copy pair={['Projekt öffnen','View project']}/> ↗</p></div>
-   <Artwork index={p.illustration}/>
+   <div class="project-media" style={'view-transition-name:jr-'+p.slug}><Artwork index={p.illustration}/></div>
   </a>
  </article>)}
  <a class="all-work row" href="/vorschau/archive/"><Copy pair={['Alle Projekte im Archiv','Browse all projects']}/><span>→</span></a>

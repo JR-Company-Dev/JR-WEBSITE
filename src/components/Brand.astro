@@ -3,7 +3,7 @@ import logo from '../assets/brand/jr.svg?raw'
 import wordmark from '../assets/brand/schriftzug.svg?raw'
 const {name=false}=Astro.props
 // Nur die zwei geprüften Originaldateien als Inline-SVG einbinden.
-const vector=(name?wordmark:logo).replace(/^[\s\S]*?<svg /,'<svg aria-hidden="true" ').replace('stroke:#000','stroke:currentColor').replace(/<g id="Neues-Logo"[^>]*>/,'<g>').replace('<text ', '<text fill="currentColor" ').replace("'Loretta Display';","'Loretta Display',LorettaJR,'Times New Roman',serif;")
+const vector=(name?wordmark:logo).replace(/^[\s\S]*?<svg /,'<svg aria-hidden="true" ').replace('<path ', '<path pathLength="1" ').replace('stroke:#000','stroke:currentColor').replace(/<g id="Neues-Logo"[^>]*>/,'<g>').replace('<text ', '<text fill="currentColor" ').replace("'Loretta Display';","'Loretta Display',LorettaJR,'Times New Roman',serif;")
 ---
 <span class={name?'signature':'mark'} set:html={vector}></span>
 <script>

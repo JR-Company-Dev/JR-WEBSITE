@@ -1,5 +1,6 @@
 ---
 import '../styles/portfolio.css'
+import '../styles/motion.css'
 import Navigation from '../components/Navigation.astro'
 import Copy from '../components/Copy.astro'
 const {title=['Motion- und Produktdesign','Motion and Product Design']}=Astro.props
@@ -15,7 +16,9 @@ const {title=['Motion- und Produktdesign','Motion and Product Design']}=Astro.pr
   <script is:inline>
     const root=document.documentElement
     root.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'
+    root.dataset.motion=matchMedia('(prefers-reduced-motion:reduce)').matches?'reduce':'full'
     try {
+      if(localStorage.getItem('jr-motion')==='reduce')root.dataset.motion='reduce'
       root.dataset.theme=localStorage.getItem('jr-preview-theme') || root.dataset.theme
       if(localStorage.getItem('jr-preview-lang')==='en')root.lang='en'
     } catch {}
@@ -23,6 +26,9 @@ const {title=['Motion- und Produktdesign','Motion and Product Design']}=Astro.pr
 </head>
 <body>
  <Navigation/>
+ <script>import '../scripts/motion'</script>
  <main id="top"><slot/></main>
- <footer><span>JR / <Copy pair={['Entwicklungsvorschau','Development preview']}/></span><a href="#top"><Copy pair={['Nach oben ↑','Back to top ↑']}/></a></footer>
+ <footer><span>JR / <Copy pair={['Entwicklungsvorschau','Development preview']}/></span>
+  <button id="motion" aria-pressed="false"><Copy pair={['Bewegung reduzieren','Reduce motion']}/><span data-system hidden>(System)</span></button>
+  <a href="#top"><Copy pair={['Nach oben ↑','Back to top ↑']}/></a></footer>
 </body></html>

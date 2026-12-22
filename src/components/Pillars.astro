@@ -19,16 +19,18 @@ import Copy from './Copy.astro'
  const scene=hero.querySelector<HTMLElement>('.scene')!
  const cols=hero.querySelectorAll<HTMLButtonElement>('.column')
  const questions=hero.querySelectorAll('.ask p')
- const still=matchMedia('(prefers-reduced-motion: reduce), (max-height:550px)')
+ const still=matchMedia('(prefers-reduced-motion: reduce), (max-height:620px)')
+ const isStill=()=>still.matches || document.documentElement.dataset.motion==='reduce'
  let active=-1
  function choose(n:number){
    if(active===n)return
    active=n
+   hero.style.setProperty('--progress',String((n+1)/cols.length))
    cols.forEach((c,i)=>c.setAttribute('aria-pressed',String(n===i)))
    questions.forEach((p,i)=>p.toggleAttribute('hidden',n!==i))
  }
  function update(){
-   if(still.matches){if(active<0)choose(0);return}
+   if(isStill()){if(active<0)choose(0);return}
    const position=(68-hero.getBoundingClientRect().top)/Math.max(1,hero.offsetHeight-scene.offsetHeight)
    const pos=Math.max(0,Math.min(1,position))*3
    choose(Math.round(pos))
@@ -36,9 +38,13 @@ import Copy from './Copy.astro'
  }
  cols.forEach((c,i)=>c.onclick=()=>{
    choose(i)
-   if(!still.matches)window.scrollTo(0,hero.offsetTop-68+(hero.offsetHeight-scene.offsetHeight)*i/3)
+   if(!isStill())window.scrollTo(0,hero.offsetTop-68+(hero.offsetHeight-scene.offsetHeight)*i/3)
  })
- window.addEventListener('scroll',update,{passive:true})
+ let frame=0
+ window.addEventListener('scroll',()=>{
+   if(!frame && !isStill())frame=requestAnimationFrame(()=>{frame=0;update()})
+ },{passive:true})
+ document.addEventListener('jr-motion',update)
  window.addEventListener('resize',update)
  still.addEventListener('change',update)
  update()

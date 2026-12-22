@@ -19,7 +19,7 @@ const {item,next,i}=Astro.props
     <p><Copy pair={item.media}/></p>
     <p class="note"><Copy pair={['Layoutprobe mit Platzhaltergrafik','Layout study with placeholder artwork']}/></p>
    </div>
-   <Artwork index={item.illustration}/>
+   <div class="project-media" style={'view-transition-name:jr-'+item.slug}><Artwork index={item.illustration}/></div>
   </div>
   <MediaPreview/>
   {item.process && <details><summary>Behind the Process</summary><p><Copy pair={['Platzhalter','Placeholder']}/> · <Copy pair={item.process}/></p></details>}

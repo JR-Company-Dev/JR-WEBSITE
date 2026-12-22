@@ -1,0 +1,72 @@
+/* Bewegung für Vorschau 06. Inhalte bleiben auch ohne Animation sichtbar. */
+:root {
+  --settle: cubic-bezier(.16,.78,.2,1);
+  --glide: cubic-bezier(.44,0,.12,1);
+  --quick: 220ms;
+  --reveal: 650ms;
+}
+@view-transition { navigation: auto; }
+@keyframes enter-page { from {opacity:0; transform:translateY(12px)} }
+@keyframes exit-page { to {opacity:0} }
+@keyframes draw-mark { from {stroke-dashoffset:1} to {stroke-dashoffset:0} }
+@keyframes lift { from {opacity:0;transform:translateY(18px)} }
+@keyframes uncover { from {clip-path:inset(0 100% 0 0)} to {clip-path:inset(0)} }
+@keyframes change-object { from {opacity:0;transform:translateX(18px) scale(.97)} }
+#motion { min-height:44px; display:inline-flex; gap:.7em; align-items:center }
+#motion::before { content:"";width:.6em;height:.6em;border:1px solid;border-radius:50% }
+#motion[aria-pressed=true]::before { background:currentColor }
+#links a {position:relative}
+#links a::after {
+  content:"";position:absolute;bottom:-.36em;left:0;right:0;height:1px;
+  background:currentColor;transform:scaleX(0);transform-origin:left;
+}
+#links a:is(:hover,:focus-visible,[aria-current]) {text-decoration:none}
+#links a:is(:hover,:focus-visible,[aria-current])::after {transform:scaleX(1)}
+#pillars .columns {position:relative}
+#pillars .columns::after {
+  content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--yellow);
+  transform:scaleX(var(--progress,.25));transform-origin:left;pointer-events:none;
+}
+@media(min-width:851px) and (max-width:1024px){header nav{gap:1.55vw}}
+@media(max-width:850px){#links a::after{bottom:0}}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-motion=full] {
+    & header {view-transition-name:jr-nav}
+    &::view-transition-group(*) {animation-duration:410ms;animation-timing-function:var(--glide)}
+    &::view-transition-old(root) {animation:exit-page 160ms ease-in both}
+    &::view-transition-new(root) {animation:enter-page 340ms 90ms var(--settle) both}
+    & .emblem path {stroke-dasharray:1; animation:draw-mark 1450ms var(--glide) both}
+    & .hero h1 {animation:uncover 860ms var(--glide) both}
+    & .hero p {animation:lift var(--reveal) 240ms var(--settle) both}
+    & .jr-enter {animation:lift var(--reveal) var(--settle) backwards;animation-delay:var(--delay,0ms)}
+    & #collection article:not([hidden]) .project>div,
+    & .ask p:not([hidden]) {animation:lift 390ms var(--settle)}
+    & #collection article:not([hidden]) .object {animation:change-object 520ms var(--settle)}
+    & #links a::after, & #pillars .columns::after {transition:transform 300ms var(--glide)}
+    & .column {transition:color var(--quick) ease}
+    & .column .art, & .project .object, & #services h3, & .editorialLink>span, & .next>span {
+      transition:transform 480ms var(--settle)
+    }
+    & .column[aria-pressed=true] .art {transform:scale(1.035)}
+    & .project:is(:hover,:focus-visible) .object {transform:scale(1.035) rotate(-2deg)}
+    & #services a:is(:hover,:focus-visible) h3 {transform:translateX(1vw)}
+    & .editorialLink:is(:hover,:focus-visible)>span {transform:translate(.4vw,-.4vw)}
+    & .next:is(:hover,:focus-visible)>span {transform:translateX(.65vw)}
+  }
+}
+html[data-motion=reduce] #pillars {height:auto}
+html[data-motion=reduce] .scene {position:relative;top:0}
+html[data-motion=reduce] .column svg,html[data-motion=reduce] #works a:hover .object {transform:none}
+html[data-motion=reduce] *,html[data-motion=reduce] *::after,
+html[data-motion=reduce]::view-transition-group(*),
+html[data-motion=reduce]::view-transition-old(*),
+html[data-motion=reduce]::view-transition-new(*) {animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+}
+html[data-motion=reduce] .project-media { view-transition-name:none!important }
+@media (max-height:620px) {
+  #pillars { height:auto }
+  #pillars .scene { position:relative; top:0 }
+  #pillars .column svg { transform:none }
+}
