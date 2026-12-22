@@ -1,0 +1,6 @@
+---
+import {art} from '../data/illustrations'
+const {index}=Astro.props
+const shapes=art[index].replaceAll('silver','metal'+index).replaceAll('body','surface'+index)
+---
+<svg class="object" viewBox="0 0 600 500" aria-hidden="true" set:html={shapes}></svg>

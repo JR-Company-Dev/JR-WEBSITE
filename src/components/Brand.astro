@@ -1,0 +1,20 @@
+---
+import logo from '../assets/brand/jr.svg?raw'
+import wordmark from '../assets/brand/schriftzug.svg?raw'
+const {name=false}=Astro.props
+// Nur die zwei geprüften Originaldateien als Inline-SVG einbinden.
+const vector=(name?wordmark:logo).replace(/^[\s\S]*?<svg /,'<svg aria-hidden="true" ').replace('stroke:#000','stroke:currentColor').replace(/<g id="Neues-Logo"[^>]*>/,'<g>').replace('<text ', '<text fill="currentColor" ').replace("'Loretta Display';","'Loretta Display',LorettaJR,'Times New Roman',serif;")
+---
+<span class={name?'signature':'mark'} set:html={vector}></span>
+<script>
+  function fit(){
+    document.querySelectorAll<SVGSVGElement>('.signature svg').forEach(svg=>{
+      const box=svg.querySelector('text')?.getBBox()
+      if(!box?.width)return
+      svg.parentElement!.style.aspectRatio=String((box.width+14)/(box.height+14))
+      svg.setAttribute('viewBox',[box.x-7,box.y-7,box.width+14,box.height+14].join(' '))
+    })
+  }
+  fit()
+  document.fonts.ready.then(fit)
+</script>

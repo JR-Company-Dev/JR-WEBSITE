@@ -1,0 +1,28 @@
+---
+import MediaPreview from '../../../components/MediaPreview.astro'
+import Preview from '../../../layouts/Preview.astro'
+import {archive,projectUrl} from '../../../data/portfolio'
+import Copy from '../../../components/Copy.astro'
+import Artwork from '../../../components/Artwork.astro'
+export function getStaticPaths(){
+ return archive.map((item,i)=>({params:{slug:item.slug},props:{item,next:archive[(i+1)%archive.length],i}}))
+}
+const {item,next,i}=Astro.props
+---
+<Preview title={item.title}>
+ <article class="work frame">
+  <div class="row rule"><a href="/vorschau/archive/">← Archive</a><small>{String(i+1).padStart(2,'0')} / {String(archive.length).padStart(2,'0')}</small></div>
+  <div class="spread">
+   <div>
+    <small>{item.service}</small>
+    <h1><Copy pair={item.title}/></h1>
+    <p><Copy pair={item.media}/></p>
+    <p class="note"><Copy pair={['Layoutprobe mit Platzhaltergrafik','Layout study with placeholder artwork']}/></p>
+   </div>
+   <Artwork index={item.illustration}/>
+  </div>
+  <MediaPreview/>
+  {item.process && <details><summary>Behind the Process</summary><p><Copy pair={['Platzhalter','Placeholder']}/> · <Copy pair={item.process}/></p></details>}
+  <a class="row next" href={projectUrl(next.slug)}><small><Copy pair={['Nächstes Projekt','Next project']}/></small><span><Copy pair={next.title}/> →</span></a>
+ </article>
+</Preview>

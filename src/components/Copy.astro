@@ -1,0 +1,5 @@
+---
+interface Props { pair:string[] }
+const {pair}=Astro.props
+---
+<span data-de={pair[0]} data-en={pair[1]}>{pair[0]}</span>

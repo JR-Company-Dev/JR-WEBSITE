@@ -1,0 +1,26 @@
+---
+import {collection,projectUrl} from '../data/portfolio'
+import Artwork from './Artwork.astro'
+import Copy from './Copy.astro'
+---
+<section id="collection">
+ <div class="bar row"><small>01 / Collection</small>
+  <div class="row">{collection.map((p,i)=><button aria-pressed={i===0?'true':'false'} aria-controls={'entry-'+i}>{String(i+1).padStart(2,'0')} &nbsp; <Copy pair={p.title}/></button>)}</div>
+ </div>
+ {collection.map((p,i)=><article hidden={i!==0} id={'entry-'+i}>
+  <a class="project" href={projectUrl(p.slug)}>
+   <div><small>{p.service}</small><h2><Copy pair={p.title}/></h2>
+    <p><Copy pair={p.media}/> · <Copy pair={['Projekt öffnen','View project']}/> ↗</p></div>
+   <Artwork index={p.illustration}/>
+  </a>
+ </article>)}
+ <a class="all-work row" href="/vorschau/archive/"><Copy pair={['Alle Projekte im Archiv','Browse all projects']}/><span>→</span></a>
+</section>
+<script>
+ const buttons=document.querySelectorAll<HTMLButtonElement>('#collection button')
+ buttons.forEach(button=>button.onclick=()=>buttons.forEach(item=>{
+   const selected=item===button
+   item.setAttribute('aria-pressed',String(selected))
+   document.getElementById(item.getAttribute('aria-controls')!)!.hidden=!selected
+ }))
+</script>

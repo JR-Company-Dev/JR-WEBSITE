@@ -1,42 +1,4 @@
-<!doctype html>
-<html lang="de">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>Josua Rahn — Motion- und Produktdesign</title>
-</head>
-<body>
-  <header><strong>JR</strong><button type="button" aria-label="Switch to English">EN</button></header>
-  <main>
-    <h1>Josua Rahn</h1>
-    <p>Motion- und Produktdesign</p>
-  </main>
-  <footer><span>Das neue Portfolio entsteht gerade.</span><a href="https://josuarahn.com/">josuarahn.com ↗</a></footer>
-</body>
-</html>
-<style>
-  * { box-sizing: border-box }
-  body { margin:0; min-height:100svh; padding:clamp(22px,5vw,80px); display:grid; grid-template-rows:auto 1fr auto; background:#f6f2e9; color:#450d1c; font: 1rem/1.4 Helvetica,Arial,sans-serif }
-  header,footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem }
-  strong { font: 3rem Georgia,serif; letter-spacing:-.1em }
-  button,a { color:inherit; text-underline-offset:5px }
-  button { font:inherit; cursor:pointer; padding:12px; background:none; border:1px solid }
-  main { align-self:center; padding:12vh 0 }
-  h1 { margin:0; font: 18vw/.98 'Times New Roman',serif; letter-spacing:-.075em }
-  p { font-size:clamp(1.1rem,2.4vw,3rem); margin:.7em 0 }
-  footer { border-top:1px solid; padding-top:1rem }
-</style>
-<script>
-  const toggle = document.querySelector('button')!;
-  toggle.addEventListener('click', () => {
-    const english = document.documentElement.lang === 'de';
-    document.documentElement.lang = english ? 'en' : 'de';
-    toggle.textContent = english ? 'DE' : 'EN';
-    toggle.ariaLabel = english ? 'Auf Deutsch wechseln' : 'Switch to English';
-    const role = english ? 'Motion and Product Design' : 'Motion- und Produktdesign';
-    document.title = 'Josua Rahn — ' + role;
-    document.querySelector('p')!.textContent = role;
-    document.querySelector('footer span')!.textContent = english ? 'New portfolio in progress.' : 'Das neue Portfolio entsteht gerade.';
-  });
-</script>
+---
+import Homepage from './vorschau.astro'
+---
+<Homepage/>

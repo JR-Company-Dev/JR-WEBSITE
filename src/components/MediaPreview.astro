@@ -1,0 +1,56 @@
+---
+import Copy from './Copy.astro'
+---
+<details class="media">
+ <summary><Copy pair={['Eigene Bilder und Videos testen','Preview your images and videos']}/></summary>
+ <p><Copy pair={['Nur auf diesem Gerät. Die Auswahl wird weder hochgeladen noch gespeichert.','On this device only. Files are neither uploaded nor saved.']}/></p>
+ <label class="picker"><Copy pair={['Dateien auswählen','Choose files']}/><input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime"/></label>
+ <div class="viewer" hidden>
+  <div class="stage"></div>
+  <p class="problem" hidden><Copy pair={['Dieses Format lässt sich hier nicht anzeigen.','This format cannot be displayed here.']}/></p>
+  <div class="row"><button class="prev" aria-label="Previous">←</button><output aria-live="polite"></output><button class="forward" aria-label="Next">→</button></div>
+  <button class="remove"><Copy pair={['Auswahl leeren','Clear selection']}/></button>
+ </div>
+</details>
+<script>
+ const area=document.querySelector<HTMLDetailsElement>('.media')!
+ const input=area.querySelector('input')!
+ const viewer=area.querySelector<HTMLElement>('.viewer')!
+ const stage=area.querySelector<HTMLElement>('.stage')!
+ const problem=area.querySelector<HTMLElement>('.problem')!
+ const prev=area.querySelector<HTMLButtonElement>('.prev')!
+ const next=area.querySelector<HTMLButtonElement>('.forward')!
+ let files:File[]=[], index=0, url=''
+ function release(){
+   stage.querySelector('video')?.pause()
+   stage.replaceChildren()
+   if(url)URL.revokeObjectURL(url)
+   url=''
+ }
+ function show(position:number){
+   release()
+   if(!files.length)return
+   index=(position+files.length)%files.length
+   viewer.hidden=false
+   const file=files[index]
+   problem.hidden=true
+   prev.disabled=next.disabled=files.length===1
+   area.querySelector('output')!.textContent=(index+1)+' / '+files.length+' · '+file.name
+   const video=['video/mp4','video/webm','video/quicktime'].includes(file.type)
+   if(!video && !['image/jpeg','image/png','image/webp','image/avif'].includes(file.type)){problem.hidden=false;return}
+   const node=video?document.createElement('video'):new Image()
+   if(node instanceof HTMLVideoElement){node.controls=true;node.playsInline=true;node.preload='metadata'}
+   else node.alt=file.name
+   node.onerror=()=>{if(stage.contains(node)){problem.hidden=false;node.remove()}}
+   stage.append(node)
+   url=URL.createObjectURL(file)
+   node.src=url
+ }
+ function clear(){release();files=[];viewer.hidden=true;input.value=''}
+ input.onchange=()=>{if(input.files?.length){files=Array.from(input.files);input.value='';show(0)}}
+ prev.onclick=()=>show(index-1)
+ next.onclick=()=>show(index+1)
+ area.querySelector('.remove')!.addEventListener('click',()=>{clear();input.focus()})
+ area.ontoggle=()=>{if(!area.open)stage.querySelector('video')?.pause()}
+ window.addEventListener('pagehide',clear)
+</script>

@@ -1,0 +1,28 @@
+---
+import Preview from '../../layouts/Preview.astro'
+import Copy from '../../components/Copy.astro'
+import {articles,publication} from '../../data/sections'
+import Artwork from '../../components/Artwork.astro'
+---
+<Preview title={['JR Editorial','JR Editorial']}>
+ <section class="journal frame">
+  <div class="row"><small>Josua Rahn</small>{publication?<a href={publication}>Substack ↗</a>:<small><Copy pair={['Themenentwürfe','Proposed topics']}/></small>}</div>
+  <h1>JR Editorial</h1>
+  <div class="lead">
+   <Artwork index={2}/>
+   <div><small>01 / <Copy pair={articles[0].topic}/></small>
+    <h2><Copy pair={articles[0].title}/></h2>
+    <p><Copy pair={articles[0].intro}/></p>
+    {articles[0].url && <a href={articles[0].url}>Substack ↗</a>}
+   </div>
+  </div>
+ </section>
+ <div class="frame stories">
+  {articles.slice(1).map((article,i)=><article>
+   <small>0{i+2} / <Copy pair={article.topic}/></small>
+   <div><h2><Copy pair={article.title}/></h2><p><Copy pair={article.intro}/></p></div>
+   <div>{article.date && <time>{article.date}</time>} {article.minutes && <small>{article.minutes} min</small>}
+   {article.url?<a href={article.url}>Substack ↗</a>:<small><Copy pair={['Entwurf','Draft']}/></small>}</div>
+  </article>)}
+ </div>
+</Preview>

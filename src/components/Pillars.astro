@@ -1,0 +1,45 @@
+---
+import {pillars} from '../data/portfolio'
+import {pillar} from '../data/illustrations'
+import Copy from './Copy.astro'
+---
+<section id="pillars">
+ <div class="scene">
+  <div class="row"><h2><Copy pair={['Vier Säulen','Four pillars']}/></h2><span class="hint label"><Copy pair={['Säule wählen ↓','Choose a pillar ↓']}/></span></div>
+  <div class="columns">
+   {pillars.map((item,i)=><button class="column" aria-pressed={i===0?'true':'false'}>
+     <span class="art" set:html={pillar(i)}></span><i aria-hidden="true">{['I','II','III','IV'][i]}</i><strong><Copy pair={item.name}/></strong>
+   </button>)}
+  </div>
+  <div class="row"><div class="ask" aria-live="polite">{pillars.map((item,i)=><p hidden={i!==0}><Copy pair={item.question}/></p>)}</div><a href="#philosophy">Philosophy ↓</a></div>
+ </div>
+</section>
+<script>
+ const hero=document.querySelector<HTMLElement>('#pillars')!
+ const scene=hero.querySelector<HTMLElement>('.scene')!
+ const cols=hero.querySelectorAll<HTMLButtonElement>('.column')
+ const questions=hero.querySelectorAll('.ask p')
+ const still=matchMedia('(prefers-reduced-motion: reduce), (max-height:550px)')
+ let active=-1
+ function choose(n:number){
+   if(active===n)return
+   active=n
+   cols.forEach((c,i)=>c.setAttribute('aria-pressed',String(n===i)))
+   questions.forEach((p,i)=>p.toggleAttribute('hidden',n!==i))
+ }
+ function update(){
+   if(still.matches){if(active<0)choose(0);return}
+   const position=(68-hero.getBoundingClientRect().top)/Math.max(1,hero.offsetHeight-scene.offsetHeight)
+   const pos=Math.max(0,Math.min(1,position))*3
+   choose(Math.round(pos))
+   cols.forEach((c,i)=>c.style.setProperty('--shift',Math.max(-1,Math.min(1,i-pos))*6+'%'))
+ }
+ cols.forEach((c,i)=>c.onclick=()=>{
+   choose(i)
+   if(!still.matches)window.scrollTo(0,hero.offsetTop-68+(hero.offsetHeight-scene.offsetHeight)*i/3)
+ })
+ window.addEventListener('scroll',update,{passive:true})
+ window.addEventListener('resize',update)
+ still.addEventListener('change',update)
+ update()
+</script>

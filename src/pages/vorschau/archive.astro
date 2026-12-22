@@ -1,0 +1,65 @@
+---
+import Preview from '../../layouts/Preview.astro'
+import {archive,projectUrl} from '../../data/portfolio'
+import Copy from '../../components/Copy.astro'
+import Artwork from '../../components/Artwork.astro'
+---
+<Preview title={['Archiv','Archive']}>
+ <section class="frame archive">
+  <div class="row heading"><h1>Archive</h1><small><Copy pair={['Studie · Beispieljahre','Study · Sample years']}/></small></div>
+  <div class="filters">
+   <label><small><Copy pair={['Suche','Search']}/></small><input type="search" id="query" autocomplete="off"/></label>
+   {['service','year'].map((key,i)=><label><small><Copy pair={i?['Jahr','Year']:['Bereich','Discipline']}/></small>
+    <select id={key}><option value="" data-de="Alle" data-en="All">Alle</option>
+     {[...new Set(archive.map(p=>i?p.year:p.service))].map(value=><option value={value}>{value}</option>)}
+    </select></label>)}
+   <button id="clear"><Copy pair={['Zurücksetzen','Reset']}/></button>
+  </div>
+  <div class="row controls">
+   <small role="status"><span id="matches">{archive.length}</span> / {archive.length}</small>
+   <div class="row"><button data-layout="grid" aria-pressed="true"><Copy pair={['Raster','Grid']}/></button>
+    <button data-layout="list" aria-pressed="false"><Copy pair={['Liste','List']}/></button></div>
+  </div>
+  <div id="works">
+   {archive.map(p=><a href={projectUrl(p.slug)} data-year={p.year} data-service={p.service} data-search={[...p.title,...p.media,p.service,p.year].join(' ')}>
+    <div class="visual"><Artwork index={p.illustration}/></div>
+    <h2><Copy pair={p.title}/></h2><span>{p.service}</span><small>{p.year}</small><span aria-hidden="true">↗</span>
+   </a>)}
+  </div>
+  <p id="empty" hidden><Copy pair={['Keine Treffer. Ändere die Suche oder setze die Filter zurück.','No results. Try a different search or reset the filters.']}/></p>
+ </section>
+</Preview>
+<script>
+ const works=document.querySelector<HTMLElement>('#works')!
+ const items=works.querySelectorAll('a')
+ const layouts=document.querySelectorAll<HTMLButtonElement>('[data-layout]')
+ const query=document.querySelector<HTMLInputElement>('#query')!
+ const year=document.querySelector<HTMLSelectElement>('#year')!
+ const service=document.querySelector<HTMLSelectElement>('#service')!
+ const cache='jr-archive-04'
+ let layout='grid'
+ const normalize=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ function refresh(){
+   const terms=normalize(query.value.trim()).split(/\s+/)
+   let count=0
+   items.forEach(item=>{
+     const data=item.dataset
+     item.hidden=!!((year.value && data.year!==year.value)||(service.value && data.service!==service.value)||!terms.every(t=>normalize(data.search!).includes(t)))
+     if(!item.hidden)count++
+   })
+   document.querySelector('#matches')!.textContent=String(count)
+   document.querySelector('#empty')!.toggleAttribute('hidden',count!==0)
+   works.classList.toggle('list',layout==='list')
+   layouts.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.layout===layout)))
+   try{sessionStorage.setItem(cache,JSON.stringify([query.value,year.value,service.value,layout]))}catch{}
+ }
+ try{
+   const saved=JSON.parse(sessionStorage.getItem(cache)||'null')
+   if(saved) [query.value,year.value,service.value,layout]=saved
+ }catch{}
+ layouts.forEach(btn=>btn.onclick=()=>{layout=btn.dataset.layout!;refresh()})
+ for(const field of [query,year,service])field.addEventListener('input',refresh)
+ document.querySelector('#clear')!.addEventListener('click',()=>{query.value=year.value=service.value='';refresh();query.focus()})
+ window.addEventListener('pageshow',refresh)
+ refresh()
+</script>

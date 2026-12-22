@@ -1,0 +1,28 @@
+---
+import '../styles/portfolio.css'
+import Navigation from '../components/Navigation.astro'
+import Copy from '../components/Copy.astro'
+const {title=['Motion- und Produktdesign','Motion and Product Design']}=Astro.props
+---
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="robots" content="noindex, nofollow"/>
+  <title data-title-de={title[0]} data-title-en={title[1]}>Josua Rahn — {title[0]}</title>
+  <link rel="icon" href="data:,"/>
+  <script is:inline>
+    const root=document.documentElement
+    root.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'
+    try {
+      root.dataset.theme=localStorage.getItem('jr-preview-theme') || root.dataset.theme
+      if(localStorage.getItem('jr-preview-lang')==='en')root.lang='en'
+    } catch {}
+  </script>
+</head>
+<body>
+ <Navigation/>
+ <main id="top"><slot/></main>
+ <footer><span>JR / <Copy pair={['Entwicklungsvorschau','Development preview']}/></span><a href="#top"><Copy pair={['Nach oben ↑','Back to top ↑']}/></a></footer>
+</body></html>

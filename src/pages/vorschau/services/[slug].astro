@@ -1,0 +1,26 @@
+---
+import Preview from '../../../layouts/Preview.astro'
+import Copy from '../../../components/Copy.astro'
+import Artwork from '../../../components/Artwork.astro'
+import {offerings} from '../../../data/sections'
+import {projects,projectUrl} from '../../../data/portfolio'
+export function getStaticPaths(){
+ return offerings.map((item,i)=>({params:{slug:item.slug},props:{item,next:offerings[(i+1)%offerings.length],i}}))
+}
+const {item,next,i}=Astro.props
+const references=projects.filter(p=>p.service===item.title)
+---
+<Preview title={[item.title,item.title]}>
+ <article class="frame service">
+  <div class="rule row"><a href="/vorschau/#services">← Services</a><small>0{i+1} / 04</small></div>
+  <div class="spread">
+   <div><small><Copy pair={['Leistung · Entwurf','Service · Draft']}/></small>
+    <h1>{item.title}</h1><p><Copy pair={item.focus}/></p></div>
+   <Artwork index={item.art}/>
+  </div>
+  <div class="steps">{item.stages.map((stage,n)=><div><small>0{n+1}</small><h2><Copy pair={stage}/></h2></div>)}</div>
+  {references.map(ref=><a class="row all-work" href={projectUrl(ref.slug)}><Copy pair={['Beispielprojekt','Sample project']}/><span><Copy pair={ref.title}/> ↗</span></a>)}
+  <a class="row all-work" href="/vorschau/#contact"><Copy pair={['Kontakt','Contact']}/><span>↗</span></a>
+  <a class="row next" href={next.url}><small><Copy pair={['Weitere Leistung','Next service']}/></small><span>{next.title} →</span></a>
+ </article>
+</Preview>
