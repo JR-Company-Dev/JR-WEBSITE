@@ -21,12 +21,12 @@ function add(id:number,record:Stored){
 }
 const notify=(msg:string)=>{el(dialog.open?'mediaStatus':'status').textContent=msg}
 const size=(n:number)=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB'
-function preview(id:number,large=false){
+export function preview(id:number,large=false,prefix='thumb-'){
  const m=media.get(id)!
  if(!m.record){
   const svg=bin.querySelector('[data-art="'+id+'"] svg')!.cloneNode(true) as SVGElement
   for(const n of svg.querySelectorAll('[id]')){
-   const old=n.id;n.id=(large?'large-':'thumb-')+old
+   const old=n.id;n.id=(large?'large-':prefix)+old
    for(const shape of svg.querySelectorAll('[fill],[stroke]'))for(const prop of ['fill','stroke'])
     if(shape.getAttribute(prop)==='url(#'+old+')')shape.setAttribute(prop,'url(#'+n.id+')')
   }
@@ -87,6 +87,7 @@ function draw(){
   if(m.record){bytes+=m.record.file.size;count++}
   const group=m.record?(m.record.folder?'f'+m.record.folder:''):'-'
   if(folder.value!=='*'&&folder.value!==group)continue
+  if(pick&&m.video)continue
   if(kind.value&&kind.value!==(m.video?'video':'image'))continue
   if(!m.name.toLowerCase().includes(search.value.trim().toLowerCase()))continue
   ids.push(id)
@@ -113,11 +114,18 @@ export async function importFiles(list:FileList){
   }catch{break}
  }
  if(ok){
-  sidebar();kind.value=search.value=''
+  sidebar();search.value='';kind.value=pick?'image':''
   if(folder.value==='-')folder.value='*'
   if(dialog.open)draw()
  }
  notify(ok+' gespeichert'+(ok<incoming.length?' · '+(incoming.length-ok)+' fehlgeschlagen. Format und lokalen Speicher prüfen.':''))
+}
+let pick:((id:number)=>void)|undefined
+export function chooseCover(done:(id:number)=>void){
+ pick=done
+ search.value='';folder.value='*';kind.value='image';kind.disabled=true
+ el('place').textContent='Als Titelbild'
+ dialog.showModal();draw()
 }
 export async function setupMedia(actions:Hooks){
  hooks=actions
@@ -127,8 +135,11 @@ export async function setupMedia(actions:Hooks){
  })
  el('browse').onclick=()=>{hooks.stop();dialog.showModal();draw()}
  el('closeLibrary').onclick=()=>dialog.close()
- dialog.onclose=()=>el('mediaView').replaceChildren()
- el('place').onclick=()=>{dialog.close();hooks.place(selected)}
+ dialog.onclose=()=>{
+  el('mediaView').replaceChildren()
+  if(pick){pick=undefined;kind.disabled=false;kind.value='';el('place').textContent='Einsetzen'}
+ }
+ el('place').onclick=()=>{dialog.close();(pick??hooks.place)(selected)}
  search.oninput=folder.onchange=kind.onchange=draw
  files.onchange=()=>{if(files.files?.length)void importFiles(files.files);files.value=''}
  const upload=el<HTMLInputElement>('upload')

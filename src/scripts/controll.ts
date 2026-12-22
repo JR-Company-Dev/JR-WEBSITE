@@ -1,3 +1,4 @@
+import {setupPosts,coverUses} from './posts'
 import {projects as samples,services} from '../data/portfolio'
 import {media,setupMedia,importFiles} from './media'
 type Pose=[number,number,number,number,number]
@@ -359,6 +360,7 @@ document.addEventListener('keydown',e=>{
 get('undo').disabled=get('redo').disabled=true
 const main=get('board').closest('main')!
 main.inert=true
+setupPosts(stop)
 setupMedia({
  bind:assetButton,stop,
  forget:id=>{
@@ -371,7 +373,7 @@ setupMedia({
   get('undo').disabled=!undo.length;get('redo').disabled=!redo.length
  },
  place:id=>insert(layer('asset',[],50,50,id)),
- uses:id=>scenes.flatMap((s,i)=>s.layers.some(l=>l.art===id)?[select('module').options[i].text]:[])
+ uses:id=>scenes.flatMap((s,i)=>s.layers.some(l=>l.art===id)?[select('module').options[i].text]:[]).concat(coverUses(id))
 }).finally(()=>{main.inert=false;render()})
 
 // The hero always stays at index zero. Project metadata travels with the scene.

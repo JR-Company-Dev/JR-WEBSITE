@@ -21,6 +21,7 @@ import '../../styles/controll.css'
   <h2>Seitenstruktur</h2>
   <select id="module" aria-label="Abschnitt"><option>Startseite · Hero</option><option>Collection · ALVE</option><option>Collection · Siegelring</option></select>
   <button id="manage">Projekte verwalten ↗</button>
+  <button id="journal">JR Editorial ↗</button>
   <h2>Ebenen <button id="add">+ Text</button></h2>
   <div id="layers"></div>
   <div class="line"><button id="raise">↑ Vor</button><button id="lower">↓ Zurück</button></div>
@@ -78,6 +79,40 @@ import '../../styles/controll.css'
   <hr/><button id="reset">Abschnitt zurücksetzen</button>
  </aside>
 </main>
+<dialog id="posts" aria-labelledby="postHeading">
+ <div class="line"><h2 id="postHeading">JR Editorial</h2><button id="exitPosts">Schließen ×</button></div>
+ <div class="mediaTools">
+  <input id="postSearch" type="search" placeholder="Titel oder Thema suchen" aria-label="Beiträge suchen"/>
+  <select id="postFilter" aria-label="Beitragsstatus"><option>Alle Beiträge</option><option>Entwürfe</option><option>Bereit</option><option>Papierkorb</option></select>
+  <button class="primary" id="newPost">+ Neuer Beitrag</button>
+ </div>
+ <p id="postNote" role="status">Lokaler Entwurf · Keine Veröffentlichung</p>
+ <div class="postBody">
+  <div id="postList"></div>
+  <section id="postEditor" hidden>
+   <div class="line"><div><button id="postDE">DE</button> <button id="postEN">EN</button></div><button id="readPost">Leseansicht</button></div>
+   <div id="postFields">
+    <div class="postCoverRow">
+     <div id="postCover"></div>
+     <div><button id="pickCover">Titelbild wählen</button> <button id="clearCover">Entfernen</button></div>
+    </div>
+    <label>Titel<input id="postName" maxlength="180"/></label>
+    <div class="postPair">
+     <label>Kategorie<input id="postTopic" maxlength="80" list="postTopics"/></label>
+     <datalist id="postTopics"></datalist>
+     <label>Veröffentlichungsdatum<input id="postDate" type="date"/></label>
+    </div>
+    <label>Einleitung<textarea id="postIntro" rows="2" maxlength="600"></textarea></label>
+    <label>Beitrag<textarea id="postText" rows="6"></textarea></label>
+    <label>Substack-Link<input id="postURL" type="url" placeholder="https://…"/></label>
+    <p id="postWarning"></p>
+    <div class="line"><button id="trashPost">In den Papierkorb</button><button id="postReady">Als bereit markieren</button></div>
+   </div>
+   <article id="postReader" hidden></article>
+  </section>
+ </div>
+ <p>Nur in diesem Browser · Datum und Titelbild gelten für beide Sprachen. Kein automatischer Versand an Substack.</p>
+</dialog>
 <dialog id="projects" aria-labelledby="projectTitle">
  <div class="line"><h2 id="projectTitle">Projekte</h2><button id="closeProjects">Schließen ×</button></div>
  <div class="mediaTools">
@@ -125,6 +160,6 @@ import '../../styles/controll.css'
  </div>
  <p id="storage"></p>
 </dialog>
-<footer><span>JR Controll · 0.4</span><span>Nur Testdaten · Keine Veröffentlichung</span><a href="/vorschau/">Zur Website ↗</a></footer>
+<footer><span>JR Controll · 0.5</span><span>Nur Testdaten · Keine Veröffentlichung</span><a href="/vorschau/">Zur Website ↗</a></footer>
 <script>import '../../scripts/controll'</script>
 </body></html>
