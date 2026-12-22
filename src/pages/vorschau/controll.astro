@@ -50,6 +50,21 @@ import '../../styles/controll.css'
  </section>
  <aside class="inspector">
   <h2>Eigenschaften</h2>
+  <div id="mobileInfo" hidden><p id="inherit"></p><button id="linkLayout">Desktop übernehmen</button><p style="margin-top:8px">Texte, Ebenen und Hintergrund gelten für beide Ansichten.</p><hr/></div>
+  <div id="animation" hidden>
+   <label>Verlauf der Ebene<select id="curve"><option>Linear</option><option>Sanft</option><option>Beschleunigen</option><option>Abbremsen</option><option>Eigene Bézierkurve</option></select></label>
+   <svg class="graph" viewBox="0 0 200 130" aria-label="Bézierkurve">
+    <path d="M16 16V114H184" stroke="var(--sub)" fill="none"/>
+    <path id="guides" fill="none" stroke="currentColor" stroke-dasharray="3 3"/>
+    <path id="graph" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    {[0,1].map(i=><g data-handle={i}><circle r="15" fill="transparent"/><circle r="6" fill="var(--panel)" stroke="var(--text)" stroke-width="2"/></g>)}
+   </svg>
+   <details><summary>Kontrollpunkte (%)</summary>
+    <div class="points">{['X₁','Y₁','X₂','Y₂'].map((name,i)=><label>{name}<input data-point={i} type="number" step="0.1" min="0" max="100"/></label>)}</div>
+   </details>
+   <p>Ziehe die Punkte für Anlauf und Auslauf zwischen den Keyframes.</p>
+   <hr/>
+  </div>
   <label id="textField">Inhalt <textarea id="copy" rows="3" maxlength="160"></textarea></label>
   <div id="transform">
     {['X (%)','Y (%)','Größe (%)','Rotation (°)','Deckkraft (%)'].map((name,i)=><label>{name}<input data-index={i} type="number" step="1" min={[0,0,10,-360,0][i]} max={[100,100,300,360,100][i]}/></label>)}
@@ -58,15 +73,9 @@ import '../../styles/controll.css'
   <button id="remove">Ebene entfernen</button>
   <hr/>
   <label>Hintergrund<select id="palette"><option>Mother of Blue</option><option>White Spirit</option><option>Dark Black</option><option>Holy Yellow</option><option>Saint Red</option></select></label>
-  <div id="animation" hidden>
-   <hr/><h2>Bewegung</h2>
-   <label>Verlauf<select id="curve"><option>Linear</option><option>Sanft</option><option>Beschleunigen</option><option>Abbremsen</option></select></label>
-   <svg class="graph" viewBox="0 0 180 72"><path id="graph" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-   <p>Ein Keyframe speichert alle fünf Werte der Ebene am aktuellen Punkt.</p>
-  </div>
   <hr/><button id="reset">Abschnitt zurücksetzen</button>
  </aside>
 </main>
-<footer><span>JR Controll · 0.1</span><span>Nur Testdaten · Keine Veröffentlichung</span><a href="/vorschau/">Zur Website ↗</a></footer>
+<footer><span>JR Controll · 0.2</span><span>Nur Testdaten · Keine Veröffentlichung</span><a href="/vorschau/">Zur Website ↗</a></footer>
 <script>import '../../scripts/controll'</script>
 </body></html>

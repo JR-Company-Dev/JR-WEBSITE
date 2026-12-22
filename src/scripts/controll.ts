@@ -1,6 +1,8 @@
 export {}
 type Pose=[number,number,number,number,number]
-type Layer={kind:'title'|'text'|'asset',text:string[],art:number,curve:number,keys:Record<number,Pose>}
+type Points=[number,number,number,number]
+type Track={curve:number,keys:Record<number,Pose>,points?:Points}
+type Layer=Track & {kind:'title'|'text'|'asset',text:string[],art:number,mobile?:Track}
 type Scene={palette:number,layers:Layer[]}
 const get=<T extends HTMLElement=HTMLButtonElement>(id:string)=>document.getElementById(id) as T
 const select=(id:string)=>get<HTMLSelectElement>(id)
@@ -29,7 +31,7 @@ const current=()=>scene().layers[active]
 const lang=()=>select('lang').selectedIndex
 const label=(l:Layer)=>l.kind==='asset'?(['ALVE','Siegelring','Ornament','JR-Logo'][l.art]||media.get(l.art)?.name||'Medium'):l.text[lang()]||'Text'
 const undo:string[]=[],redo:string[]=[]
-function snapshot(){return JSON.stringify({scenes,moduleId,active,time})}
+function snapshot(){return JSON.stringify({scenes,moduleId,active,time,phone})}
 function remember(){
  undo.push(snapshot())
  if(undo.length>60)undo.shift()
@@ -49,19 +51,45 @@ function restore(from:string[],to:string[]){
  if(!raw)return
  stop();to.push(snapshot())
  const s=JSON.parse(raw)
+ phone=s.phone
+ get('phone').setAttribute('aria-pressed',String(phone))
+ get('desktop').setAttribute('aria-pressed',String(!phone))
  scenes=s.scenes;active=s.active;moduleId=s.moduleId;time=motion?s.time:0
  render();save()
 }
 get('undo').onclick=()=>restore(undo,redo)
 get('redo').onclick=()=>restore(redo,undo)
 const clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(v,max))
-const ease=(t:number,c:number)=>[t,t*t*(3-2*t),t*t,1-(1-t)**2][c]
-function pose(l:Layer):Pose{
+function track(l=current()):Track{return phone && l.mobile ? l.mobile : l}
+function writable(l=current()):Track{
+ if(!phone)return l
+ return l.mobile ??= structuredClone({keys:l.keys,curve:l.curve,points:l.points})
+}
+const presets:Points[]=[[1/3,1/3,2/3,2/3],[1/3,0,2/3,1],[1/3,0,2/3,1/3],[1/3,2/3,2/3,1]]
+function points(t=track()):Points{return presets[t.curve]??t.points??presets[1]}
+function cubic(t:number,a:number,b:number){
+ const u=1-t
+ return 3*u*u*t*a+3*u*t*t*b+t*t*t
+}
+function ease(t:number,anim:Track){
+ if(anim.curve<4)return [t,t*t*(3-2*t),t*t,1-(1-t)**2][anim.curve]
+ const [x1,y1,x2,y2]=points(anim)
+ // Find the parameter at the requested time before sampling progress.
+ let lo=0,hi=1
+ for(let i=0;i<22;i++){
+  const mid=(lo+hi)/2
+  if(cubic(mid,x1,x2)<t)lo=mid
+  else hi=mid
+ }
+ return cubic((lo+hi)/2,y1,y2)
+}
+function pose(layer:Layer):Pose{
+ const l=track(layer)
  const keys=Object.keys(l.keys).map(Number).sort((a,b)=>a-b)
  const end=keys.find(k=>k>=time)
  if(end===undefined)return [...l.keys[keys[keys.length-1]]]
  if(end===time)return [...l.keys[end]]
- const start=keys[keys.indexOf(end)-1],t=ease((time-start)/(end-start),l.curve)
+ const start=keys[keys.indexOf(end)-1],t=ease((time-start)/(end-start),l)
  return l.keys[start].map((v,i)=>v+(l.keys[end][i]-v)*t) as Pose
 }
 function fit(){
@@ -82,21 +110,65 @@ function paint(){
  })
  pose(current()).forEach((value,i)=>fields[i].value=String(Math.round(value*10)/10))
  seek.value=String(time);get('time').textContent=time+' %'
- get('key').disabled=!!current().keys[time]
- get('unkey').disabled=!time||!current().keys[time]
- get('poseInfo').textContent=motion?(current().keys[time]?'Keyframe bei '+time+' %':'Änderungen setzen einen Keyframe.'):'Ausgangsposition bei 0 %'
+ get('key').disabled=!!track().keys[time]
+ get('unkey').disabled=!time||!track().keys[time]
+ get('poseInfo').textContent=motion?(track().keys[time]?'Keyframe bei '+time+' %':'Änderungen setzen einen Keyframe.'):'Ausgangsposition bei 0 %'
 }
 function timeline(){
  const keys=get('keys')
  keys.replaceChildren()
- Object.keys(current().keys).forEach(t=>{
+ Object.keys(track().keys).forEach(t=>{
   const b=document.createElement('button');b.textContent='◆';b.style.left=t+'%';b.title=t+' %';b.setAttribute('aria-label','Keyframe '+t+' %')
   b.onclick=()=>{stop();time=Number(t);paint()}
   keys.append(b)
  })
- select('curve').selectedIndex=current().curve
- get('graph').setAttribute('d',Array.from({length:61},(_,i)=>(i?'L':'M')+(3+174*i/60)+' '+(69-66*ease(i/60,current().curve))).join(' '))
+ drawCurve()
+ mobileInfo()
 }
+function mobileInfo(){
+ get('mobileInfo').hidden=!phone
+ get('inherit').textContent=current().mobile?'Eigene mobile Keyframes und Kurve.':'Folgt Desktop bis zur ersten Änderung an Bewegung oder Position.'
+ get('reset').textContent=phone?'Beide Ansichten zurücksetzen':'Abschnitt zurücksetzen'
+ get('linkLayout').disabled=!current().mobile
+}
+get('linkLayout').onclick=()=>edit(()=>{delete current().mobile})
+const handles=Array.from(document.querySelectorAll<SVGGElement>('[data-handle]'))
+const coords=Array.from(document.querySelectorAll<HTMLInputElement>('[data-point]'))
+function drawCurve(){
+ select('curve').selectedIndex=track().curve
+ const p=points()
+ const xy=(i:number)=>[16+168*p[i],114-98*p[i+1]].join(' ')
+ get('graph').setAttribute('d','M16 114 C'+xy(0)+' '+xy(2)+' 184 16')
+ get('guides').setAttribute('d','M16 114 L'+xy(0)+' M184 16 L'+xy(2))
+ handles.forEach((h,i)=>h.setAttribute('transform','translate('+xy(2*i)+')'))
+ coords.forEach((f,i)=>f.value=String(Math.round(p[i]*1000)/10))
+}
+function custom(p:Points){
+ const t=writable()
+ t.points=p;t.curve=4
+}
+coords.forEach((field,i)=>field.onchange=()=>{
+ const v=field.valueAsNumber
+ if(!Number.isFinite(v)){drawCurve();return}
+ edit(()=>{const p:Points=[...points()];p[i]=clamp(v/100,0,1);custom(p)})
+})
+handles.forEach((h,i)=>h.onpointerdown=e=>{
+ if(e.button!==0||preview)return
+ e.preventDefault();stop();paint()
+ const inverse=h.ownerSVGElement!.getScreenCTM()!.inverse()
+ let changed=false
+ h.setPointerCapture(e.pointerId)
+ h.onpointermove=ev=>{
+  if(ev.pointerId!==e.pointerId)return
+  if(!changed){remember();changed=true}
+  const pos=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(inverse)
+  const p:Points=[...points()]
+  p[i*2]=clamp((pos.x-16)/168,0,1)
+  p[i*2+1]=clamp((114-pos.y)/98,0,1)
+  custom(p);drawCurve();paint();mobileInfo()
+ }
+ h.onlostpointercapture=()=>{h.onpointermove=null;if(changed)save()}
+})
 function inspector(){
  const l=current()
  get('textField').hidden=l.kind==='asset'
@@ -156,7 +228,7 @@ function render(){
     const p:Pose=[...start]
     p[0]=clamp(start[0]+100*dx/rect.width,0,100)
     p[1]=clamp(start[1]+100*dy/rect.height,0,100)
-    l.keys[time]=p;paint()
+    writable(l).keys[time]=p;paint()
    }
    el.onlostpointercapture=()=>{el.onpointermove=null;if(changed){timeline();save()}}
   }
@@ -189,7 +261,7 @@ copy.oninput=()=>{
 fields.forEach((f,i)=>f.onchange=()=>{
  const value=f.valueAsNumber
  if(!Number.isFinite(value)){paint();return}
- edit(()=>{const p=pose(current());p[i]=clamp(value,Number(f.min),Number(f.max));current().keys[time]=p})
+ edit(()=>{const p=pose(current());p[i]=clamp(value,Number(f.min),Number(f.max));writable().keys[time]=p})
 })
 function assetButton(b:HTMLButtonElement,id:number){
  b.draggable=true
@@ -237,9 +309,14 @@ get('play').onclick=()=>{
  frame=requestAnimationFrame(tick)
 }
 seek.oninput=()=>{stop();time=Number(seek.value);paint()}
-get('key').onclick=()=>edit(()=>current().keys[time]=pose(current()))
-get('unkey').onclick=()=>edit(()=>delete current().keys[time])
-select('curve').onchange=()=>edit(()=>current().curve=select('curve').selectedIndex)
+get('key').onclick=()=>edit(()=>writable().keys[time]=pose(current()))
+get('unkey').onclick=()=>edit(()=>delete writable().keys[time])
+select('curve').onchange=()=>edit(()=>{
+ const value=select('curve').selectedIndex
+ const t=writable()
+ if(value===4&&!t.points)t.points=[...points(t)]
+ t.curve=value
+})
 function pair(first:string,second:string,change:(value:boolean)=>void){
  for(const id of [first,second])get(id).onclick=()=>{
   get(first).setAttribute('aria-pressed',String(id===first))
@@ -253,7 +330,7 @@ pair('standard','motion',value=>{
  get('hint').textContent=motion?'Scrollvorschau · 0–100 %':'Ebene auswählen und verschieben'
  paint()
 })
-pair('desktop','phone',value=>{phone=value;fit()})
+pair('desktop','phone',value=>{stop();phone=value;inspector();fit()})
 get('theme').onclick=()=>document.documentElement.classList.toggle('light')
 get('preview').onclick=()=>{
  preview=!preview

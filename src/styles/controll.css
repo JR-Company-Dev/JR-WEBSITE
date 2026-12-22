@@ -77,3 +77,11 @@ body.preview #board video{pointer-events:auto!important}
  .library .line,h2{flex-wrap:wrap}
  .caption{font-size:10px}
 }
+.graph{display:block;border:1px solid var(--line);border-radius:4px;margin-bottom:8px}
+[data-handle]{cursor:grab;touch-action:none}
+[data-handle]:active{cursor:grabbing}
+[data-handle]:hover circle:last-child{fill:var(--focus)}
+.points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:8px}
+.points input{padding:5px;margin-bottom:3px}
+summary{cursor:pointer;color:var(--sub);font-size:12px}
+#mobileInfo p{margin:0 0 7px}
