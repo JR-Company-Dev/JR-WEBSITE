@@ -129,9 +129,20 @@ function orbit(dx:number,dy:number){
  update()
 }
 function magnify(delta:number){
- zoom=clamp(Math.round((zoom+delta)*100)/100,.7,focus<0?1.2:1.9)
+ const next=clamp(zoom+delta,.7,focus<0?1.2:1.9)
+ if(next===zoom)return false
+ zoom=next
  update()
+ return true
 }
+// Preserve browser shortcuts and release page scrolling at the zoom limits.
+canvas.addEventListener('wheel',event=>{
+ if(!event.cancelable||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return
+ if(Math.abs(event.deltaX)>Math.abs(event.deltaY)||!event.deltaY)return
+ const unit=event.deltaMode===1?32:event.deltaMode===2?height:1
+ const pixels=clamp(event.deltaY*unit,-160,160)
+ if(magnify(-pixels/1000))event.preventDefault()
+},{passive:false})
 buttons.forEach((b,i)=>b.onclick=()=>select(i===focus?-1:i))
 document.querySelector('#origin')!.addEventListener('click',()=>select(-1))
 plus.onclick=()=>magnify(.1)
