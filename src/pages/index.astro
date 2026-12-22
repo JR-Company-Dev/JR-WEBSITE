@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
   <script is:inline>
-    if (new URLSearchParams(location.search).get('test') === 'rainbow') {
-      document.documentElement.dataset.preview = 'rainbow';
+    const preview = new URLSearchParams(location.search).get('test');
+    if (preview === 'rainbow' || preview === 'diagonal') {
+      document.documentElement.dataset.preview = preview;
     }
   </script>
   <title>Josua Rahn — Motion- und Produktdesign</title>
@@ -14,7 +15,22 @@
 <body>
   <header><strong>JR</strong><button type="button" aria-label="Switch to English">EN</button></header>
   <main>
-    <h1>Josua Rahn</h1>
+    <h1 aria-label="Josua Rahn"><span>Josua Rahn</span><svg aria-hidden="true" viewBox="0 0 1000 140">
+      <defs>
+        <linearGradient id="spectrum">
+          {['#e71942','#ff6800','#eca900','#0ba256','#008fbf','#2845ec','#7629d4','#cf19ac'].map((color,i) => (
+            <stop offset={i / 7} stop-color={color} />
+          ))}
+        </linearGradient>
+        <clipPath id="letters">
+          {Array.from('JosuaRahn').map((letter,i) => (
+            <text text-anchor="middle" y={i === 0 || i === 5 || i === 7 ? 44 : 30}
+              transform={`translate(${49 + i * 104 + (i >= 5 ? 66 : 0)} 70) rotate(${i % 2 ? -45 : 45})`}>{letter}</text>
+          ))}
+        </clipPath>
+      </defs>
+      <rect width="1000" height="140" fill="url(#spectrum)" clip-path="url(#letters)" />
+    </svg></h1>
     <p>Motion- und Produktdesign</p>
   </main>
   <footer><span>Das neue Portfolio entsteht gerade.</span><a href="https://josuarahn.com/">josuarahn.com ↗</a></footer>
@@ -29,6 +45,9 @@
   button { font:inherit; cursor:pointer; padding:12px; background:none; border:1px solid }
   main { align-self:center; padding:12vh 0 }
   h1 { margin:0; font: 18vw/.98 'Times New Roman',serif; letter-spacing:-.075em }
+  h1 svg { display:none; width:100%; height:auto; font: 132px 'Times New Roman',serif; letter-spacing:normal }
+  :global(html[data-preview="diagonal"]) h1 span { display:none }
+  :global(html[data-preview="diagonal"]) h1 svg { display:block }
   @supports (background-clip: text) or (-webkit-background-clip: text) {
     @media (forced-colors: none) {
       :global(html[data-preview="rainbow"]) h1 {
