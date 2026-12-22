@@ -235,3 +235,5 @@ a.project:hover{text-decoration:none}
  .service .spread h1{font-size:13vw}
  .editorialLink{padding-block:3em;font-size:6vw}
 }
+.experimentLink{background:var(--ink);color:var(--white)}
+@media(min-width:851px) and (max-width:1180px){header #links{gap:1.25vw;font-size:13px}}

@@ -10,7 +10,7 @@ import {manifesto,services,vocabulary} from '../data/portfolio'
 ---
 <Preview>
   <section id="home">
-   <div class="row"><small>JR &nbsp; / &nbsp; Portfolio</small><small><Copy pair={['Vorschau 06','Preview 06']}/></small></div>
+   <div class="row"><small>JR &nbsp; / &nbsp; Portfolio</small><small><Copy pair={['Vorschau 07','Preview 07']}/></small></div>
    <div class="hero"><div><h1 aria-label="Josua Rahn"><Brand name/></h1><p><Copy pair={['Motion- und Produktdesigner','Motion & Product Designer']}/></p></div>
     <div class="emblem"><Brand/></div>
    </div>
@@ -22,6 +22,7 @@ import {manifesto,services,vocabulary} from '../data/portfolio'
    <div>{offerings.map((service,i)=><a href={service.url}><h3><span>0{i+1}</span>{service.title} ↗</h3></a>)}</div>
   </section>
   <a class="editorialLink row" href="/vorschau/editorial/"><h2>JR Editorial</h2><span>↗</span></a>
+  <a class="editorialLink row experimentLink" href="/vorschau/experimental/"><h2>Experimental</h2><span>↗</span></a>
   <Pillars/>
   <section id="philosophy">
    <small>03 / Philosophy<br/><br/><Copy pair={['Textentwurf','Draft']}/></small>

@@ -1,0 +1,33 @@
+---
+import Preview from '../../layouts/Preview.astro'
+import Copy from '../../components/Copy.astro'
+import {projects,projectUrl} from '../../data/portfolio'
+import '../../styles/experimental.css'
+const studies=['alve','siegelring','ornament'].map(slug=>projects.find(p=>p.slug===slug)!)
+---
+<Preview title={['Experimental','Experimental']}>
+ <section class="lab">
+  <div class="row lab-head">
+   <h1>Experimental</h1>
+   <small><Copy pair={['Raum 01 · Formstudien','Room 01 · Form studies']}/></small>
+  </div>
+  <div class="viewport">
+   <canvas id="space" tabindex="0" aria-label="3D" aria-describedby="instructions"></canvas>
+   <div class="camera">
+    <button id="minus" aria-label="Zoom −">−</button>
+    <output id="zoom">100%</output>
+    <button id="plus" aria-label="Zoom +">+</button>
+    <button id="origin"><Copy pair={['Übersicht','Overview']}/></button>
+   </div>
+   <div id="instructions"><Copy pair={['Ziehen oder Pfeiltasten zum Drehen · Objekt auswählen','Drag or use arrow keys to rotate · Select an object']}/></div>
+  </div>
+  <div class="specimens">
+   {studies.map((p,i)=><div class="specimen">
+    <button class="focus-object" aria-pressed="false" aria-controls="space"><small>0{i+1}</small><Copy pair={p.title}/></button>
+    <a href={projectUrl(p.slug)}><Copy pair={['Projekt','Project']}/> ↗</a>
+   </div>)}
+  </div>
+  <p class="lab-note"><Copy pair={['Interaktive Studie mit geometrischen Platzhaltern.','Interactive study using placeholder geometry.']}/></p>
+ </section>
+ <script>import '../../scripts/space'</script>
+</Preview>
