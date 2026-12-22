@@ -42,7 +42,7 @@ syncMotion()
 // Track the visible chapter without rewriting browser history.
 const links=[...document.querySelectorAll<HTMLAnchorElement>('#links a')]
 const home=!!document.querySelector('#home')
-const sections=links.map(link=>link.hash?document.getElementById(link.hash.slice(1)):null)
+const sections=links.map(link=>document.getElementById(link.dataset.chapter||link.hash.slice(1)))
 function activeChapter(){
   let current=-1
   if(home){

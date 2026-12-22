@@ -237,3 +237,4 @@ a.project:hover{text-decoration:none}
 }
 .experimentLink{background:var(--ink);color:var(--white)}
 @media(min-width:851px) and (max-width:1180px){header #links{gap:1.25vw;font-size:13px}}
+.philosophy-more{display:inline-block;margin-top:2.5em;color:var(--yellow);padding-block:.6em;border-bottom:1px solid}
