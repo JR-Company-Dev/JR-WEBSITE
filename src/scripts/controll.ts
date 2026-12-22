@@ -1,27 +1,46 @@
+import {projects as samples,services} from '../data/portfolio'
 import {media,setupMedia,importFiles} from './media'
 type Pose=[number,number,number,number,number]
 type Points=[number,number,number,number]
 type Track={curve:number,keys:Record<number,Pose>,points?:Points}
 type Layer=Track & {kind:'title'|'text'|'asset',text:string[],art:number,mobile?:Track}
-type Scene={palette:number,layers:Layer[]}
+type Project={title:string[],category:string,year:string,ready:boolean,collection:boolean,archive:boolean,example?:number}
+type Scene={project?:Project,palette:number,layers:Layer[]}
 const get=<T extends HTMLElement=HTMLButtonElement>(id:string)=>document.getElementById(id) as T
 const select=(id:string)=>get<HTMLSelectElement>(id)
 const board=get('board'), bin=get('bin'), seek=get<HTMLInputElement>('seek'), copy=get<HTMLTextAreaElement>('copy')
 const fields=Array.from(document.querySelectorAll<HTMLInputElement>('[data-index]'))
 const palette=[['#002EFF','#FAFAFA','#F7DC00'],['#FAFAFA','#000','#000'],['#000','#FAFAFA','#FAFAFA'],['#F7DC00','#002EFF','#002EFF'],['#A7002A','#FAFAFA','#FAFAFA']]
 const layer=(kind:Layer['kind'],text:string[],x:number,y:number,art=-1):Layer=>({kind,text,art,curve:1,keys:{0:[x,y,100,0,100]}})
-function defaults(i:number):Scene{
- const name=[['Josua Rahn','Josua Rahn'],['ALVE','ALVE'],['Siegelring','Signet ring']][i]
- const desc=[['Motion- und Produktdesigner','Motion & Product Designer'],['Produktanimation','Product animation'],['Formstudie','Form study']][i]
- const asset=layer('asset',[],78,50,[3,0,1][i])
- asset.keys[100]=[74,44,114,14,100]
- return {palette:[0,2,1][i],layers:[layer('title',name,31,45),layer('text',desc,31,61),asset]}
+function initial(p?:Project):Scene{
+ const example=p?.example===undefined?undefined:samples[p.example]
+ const name=p?[p.title[0],p.title[1]||p.title[0]]:['Josua Rahn','Josua Rahn']
+ const layers=[layer('title',name,31,45)]
+ if(example||!p){
+  const asset=layer('asset',[],78,50,example?.illustration??3)
+  asset.keys[100]=[74,44,114,14,100]
+  layers.push(layer('text',example?[...example.media]:['Motion- und Produktdesigner','Motion & Product Designer'],31,61),asset)
+ }
+ return {project:p,palette:!p?0:p.example===0?2:1,layers}
 }
-const key='jr-controll-draft-v1'
-let scenes=[0,1,2].map(defaults)
+const key='jr-controll-draft-v2'
+let scenes:Scene[]=[initial(),...samples.map((sample,i)=>initial({
+ title:[...sample.title],category:sample.service,year:String(sample.year),
+ ready:true,collection:sample.featured,archive:true,example:i
+}))]
 try{
  const saved=JSON.parse(localStorage.getItem(key)||'null')
- if(Array.isArray(saved)&&saved.length===3&&saved.every(s=>s.layers?.length))scenes=saved
+ if(Array.isArray(saved)&&saved.length&&saved.every((s,i)=>s.layers?.length&&(!i||s.project)))scenes=saved
+ else if(!saved){
+  const old=JSON.parse(localStorage.getItem('jr-controll-draft-v1')||'null')
+  if(Array.isArray(old)&&old.length===3&&old.every(s=>s.layers?.length)){
+   old.forEach((s:Scene,i:number)=>{
+    const title=s.layers.find(l=>l.kind==='title')
+    if(i&&title)scenes[i].project!.title=[...title.text]
+    Object.assign(scenes[i],{palette:s.palette,layers:s.layers})
+   })
+  }
+ }
 }catch{}
 let moduleId=0,active=scenes[0].layers.length-1,phone=false,motion=false,preview=false,time=0,frame=0
 const scene=()=>scenes[moduleId]
@@ -35,7 +54,7 @@ function remember(){
  if(undo.length>60)undo.shift()
  redo.length=0
 }
-function status(text:string){get('status').textContent=text}
+function status(text:string){get('status').textContent=text;if(get<HTMLDialogElement>('projects').open)get('projectNote').textContent=text}
 function save(){
  try{
   localStorage.setItem(key,JSON.stringify(scenes))
@@ -185,7 +204,7 @@ function inspector(){
  timeline();paint()
 }
 function render(){
- select('module').selectedIndex=moduleId
+ updateModules()
  select('palette').selectedIndex=scene().palette
  const [bg,ink,accent]=palette[scene().palette]
  board.style.background=bg;board.style.color=ink
@@ -244,7 +263,7 @@ get('add').onclick=()=>insert(layer('text',['Neuer Text','New text'],50,75))
 get('remove').onclick=()=>edit(()=>{scene().layers.splice(active,1);active=Math.max(0,active-1)})
 function move(by:number){edit(()=>{const list=scene().layers;const l=list.splice(active,1)[0];active+=by;list.splice(active,0,l)})}
 get('raise').onclick=()=>move(1);get('lower').onclick=()=>move(-1)
-get('reset').onclick=()=>edit(()=>{scenes[moduleId]=defaults(moduleId);active=2;time=0})
+get('reset').onclick=()=>edit(()=>{scenes[moduleId]=initial(scene().project);active=scene().layers.length-1;time=0})
 select('module').onchange=()=>{stop();moduleId=select('module').selectedIndex;active=scene().layers.length-1;time=0;render()}
 select('lang').onchange=render
 select('palette').onchange=()=>edit(()=>scene().palette=select('palette').selectedIndex)
@@ -253,7 +272,14 @@ copy.onfocus=()=>{stop();typing=false}
 copy.oninput=()=>{
  if(!typing){remember();typing=true}
  current().text[lang()]=copy.value
- board.children[active].textContent=copy.value||'Text'
+ const project=scene().project
+ if(current().kind==='title'&&project){
+  project.title[lang()]=copy.value
+  current().text[1]=project.title[1]||project.title[0]
+  if(!project.title[0].trim())project.ready=false
+  updateModules()
+ }
+ board.children[active].textContent=label(current())
  get('layers').querySelector('[aria-pressed=true]')!.textContent='T  '+label(current())
  save()
 }
@@ -327,7 +353,7 @@ get('preview').onclick=()=>{
 }
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&preview)get('preview').click()
- if(preview||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return
+ if(document.querySelector('dialog[open]')||preview||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();get(e.shiftKey?'redo':'undo').click()}
 })
 get('undo').disabled=get('redo').disabled=true
@@ -347,3 +373,125 @@ setupMedia({
  place:id=>insert(layer('asset',[],50,50,id)),
  uses:id=>scenes.flatMap((s,i)=>s.layers.some(l=>l.art===id)?[select('module').options[i].text]:[])
 }).finally(()=>{main.inert=false;render()})
+
+// The hero always stays at index zero. Project metadata travels with the scene.
+const manager=get<HTMLDialogElement>('projects')
+const search=get<HTMLInputElement>('projectSearch'),group=select('group')
+const inputField=(id:string)=>get<HTMLInputElement>(id)
+let chosen=1
+const titleOf=(p:Project)=>p.title[lang()]||p.title[0]||p.title[1]||'Ohne Titel'
+function updateModules(){
+ const menu=select('module')
+ menu.replaceChildren(new Option('Startseite · Hero'),...scenes.slice(1).map(s=>new Option(titleOf(s.project!))))
+ menu.selectedIndex=moduleId
+}
+select('category').replaceChildren(...[...services,'Experimental','Persönliches Projekt'].map(s=>new Option(s)))
+const canSort=()=>group.value==='all'&&!search.value.trim()
+function matches(p:Project){
+ const query=search.value.trim().toLowerCase(),filter=group.value
+ if(![...p.title,p.category].join(' ').toLowerCase().includes(query))return false
+ if(filter==='draft')return !p.ready
+ if(filter==='archive'||filter==='collection')return p.ready&&p[filter]
+ return true
+}
+function showProjects(){
+ const list=get('projectList')
+ const ids:number[]=[]
+ const oldButtons=Array.from(list.querySelectorAll('button'))
+ if(!oldButtons.length)list.replaceChildren()
+ scenes.forEach(({project:p},i)=>{
+  if(!p||!matches(p))return
+  ids.push(i)
+  const button=oldButtons[ids.length-1]??document.createElement('button'),number=document.createElement('span'),detail=document.createElement('small')
+  number.textContent=String(i).padStart(2,'0')
+  detail.textContent=[p.category,p.year,p.ready?'Bereit':'Entwurf',p.collection?'Collection':'',p.archive?'Archive':''].filter(Boolean).join(' · ')
+  button.replaceChildren(number,titleOf(p),detail)
+  button.dataset.project=String(i)
+  button.onclick=()=>{chosen=i;showProjects()}
+  if(!button.parentNode)list.append(button)
+ })
+ oldButtons.slice(ids.length).forEach(b=>b.remove())
+ if(!ids.includes(chosen))chosen=ids[0]??0
+ for(const button of list.querySelectorAll('button'))button.setAttribute('aria-pressed',String(Number(button.dataset.project)===chosen))
+ get('projectNote').textContent=ids.length+' von '+(scenes.length-1)+' Projekten · Lokal'
+ get('projectDetails').hidden=!chosen
+ if(!chosen){list.textContent='Keine Projekte in dieser Ansicht.';return}
+ const p=scenes[chosen].project!
+ inputField('nameDE').value=p.title[0]
+ inputField('nameEN').value=p.title[1]
+ inputField('projectYear').value=p.year
+ select('category').value=p.category
+ select('stage').selectedIndex=Number(p.ready)
+ inputField('collection').checked=p.collection
+ inputField('archive').checked=p.archive
+ get('earlier').disabled=!canSort()||chosen===1
+ get('later').disabled=!canSort()||chosen===scenes.length-1
+ get('deleteProject').textContent='Entfernen'
+}
+function clearFilters(){search.value='';group.value='all'}
+get('manage').onclick=()=>{
+ stop();clearFilters();chosen=moduleId||1;showProjects();manager.showModal()
+}
+get('closeProjects').onclick=()=>manager.close()
+group.onchange=search.oninput=showProjects
+function changeProject(fn:()=>void){
+ edit(()=>{fn();showProjects()})
+ get('projectList').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})
+}
+get('createProject').onclick=()=>{
+ clearFilters()
+ changeProject(()=>{
+  chosen=scenes.length
+  scenes.push(initial({title:['',''],category:services[0],year:'',ready:false,collection:false,archive:true}))
+ })
+ inputField('nameDE').focus()
+}
+function reorder(delta:number){
+ if(!canSort()||chosen+delta<1||chosen+delta>=scenes.length)return
+ changeProject(()=>{
+  const opened=scene()
+  const [s]=scenes.splice(chosen,1)
+  chosen+=delta;scenes.splice(chosen,0,s)
+  moduleId=scenes.indexOf(opened)
+ })
+}
+get('earlier').onclick=()=>reorder(-1)
+get('later').onclick=()=>reorder(1)
+get('openProject').onclick=()=>{
+ moduleId=chosen;active=scene().layers.length-1;time=0;manager.close();render()
+}
+get('deleteProject').onclick=()=>{
+ if(get('deleteProject').textContent==='Entfernen'){
+  get('deleteProject').textContent='Wirklich entfernen?'
+  get('projectNote').textContent='Entfernt dieses Projekt samt Ebenen. Die Mediendateien bleiben erhalten.'
+  return
+ }
+ changeProject(()=>{
+  scenes.splice(chosen,1)
+  if(moduleId===chosen){moduleId=0;active=scene().layers.length-1;time=0}
+  else if(moduleId>chosen)moduleId--
+  chosen=Math.min(chosen,scenes.length-1)
+ })
+}
+for(const id of ['nameDE','nameEN','category','projectYear','collection','archive','stage']){
+ const field=get<HTMLInputElement|HTMLSelectElement>(id)
+ field.onchange=()=>{
+  const p=scenes[chosen].project!
+  const year=inputField('projectYear').value.trim()
+  if(year&&!/^\d{4}$/.test(year)){
+   inputField('projectYear').value=p.year
+   get('projectNote').textContent='Bitte ein vierstelliges Jahr eingeben.'
+   return
+  }
+  changeProject(()=>{
+   p.title=[inputField('nameDE').value.trim(),inputField('nameEN').value.trim()]
+   p.category=select('category').value;p.year=year
+   p.archive=inputField('archive').checked;p.collection=inputField('collection').checked
+   p.ready=select('stage').selectedIndex===1&&!!p.title[0]&&(p.collection||p.archive)
+   if(!matches(p))clearFilters()
+   const heading=scenes[chosen].layers.find(l=>l.kind==='title')
+   if(heading)heading.text=[p.title[0],p.title[1]||p.title[0]]
+  })
+  if(id==='stage'&&!p.ready&&(!p.title[0]||(!p.collection&&!p.archive)))get('projectNote').textContent='Für „Bereit“ einen deutschen Titel und mindestens eine Liste wählen.'
+ }
+}

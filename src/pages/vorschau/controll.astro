@@ -20,6 +20,7 @@ import '../../styles/controll.css'
  <aside class="library">
   <h2>Seitenstruktur</h2>
   <select id="module" aria-label="Abschnitt"><option>Startseite · Hero</option><option>Collection · ALVE</option><option>Collection · Siegelring</option></select>
+  <button id="manage">Projekte verwalten ↗</button>
   <h2>Ebenen <button id="add">+ Text</button></h2>
   <div id="layers"></div>
   <div class="line"><button id="raise">↑ Vor</button><button id="lower">↓ Zurück</button></div>
@@ -77,6 +78,32 @@ import '../../styles/controll.css'
   <hr/><button id="reset">Abschnitt zurücksetzen</button>
  </aside>
 </main>
+<dialog id="projects" aria-labelledby="projectTitle">
+ <div class="line"><h2 id="projectTitle">Projekte</h2><button id="closeProjects">Schließen ×</button></div>
+ <div class="mediaTools">
+  <input id="projectSearch" type="search" placeholder="Titel oder Kategorie suchen" aria-label="Projekte suchen"/>
+  <select id="group" aria-label="Projektansicht"><option value="all">Alle Projekte</option><option value="draft">Entwürfe</option><option value="collection">Collection · bereit</option><option value="archive">Archive · bereit</option></select>
+  <button class="primary" id="createProject">+ Neues Projekt</button>
+ </div>
+ <p id="projectNote" role="status"></p>
+ <div class="projectBody">
+  <div id="projectList"></div>
+  <section id="projectDetails" hidden>
+   <div class="line"><h2>Projektdaten</h2><div><button id="earlier" aria-label="Projekt nach oben">↑</button> <button id="later" aria-label="Projekt nach unten">↓</button></div></div>
+   <div class="projectFields">
+    <label>Titel · DE<input id="nameDE" maxlength="160" placeholder="Projektname"/></label>
+    <label>Titel · EN<input id="nameEN" maxlength="160" placeholder="Wie DE"/></label>
+    <label>Kategorie<select id="category"></select></label>
+    <label>Jahr<input id="projectYear" inputmode="numeric" maxlength="4" placeholder="JJJJ"/></label>
+   </div>
+   <label>Status<select id="stage"><option>Entwurf</option><option>Bereit</option></select></label>
+   <div class="destinations"><label><input type="checkbox" id="collection"/> Collection</label><label><input type="checkbox" id="archive"/> Archive</label></div>
+   <p>„Bereit“ zeigt das Projekt in den ausgewählten lokalen Listen. Die Reihenfolge gilt für beide Listen.</p>
+   <div class="line"><button id="deleteProject">Entfernen</button><button class="primary" id="openProject">Im Editor öffnen →</button></div>
+  </section>
+ </div>
+ <p>Nur in diesem Browser · Keine Veröffentlichung. Über die Pfeile sortierst du unter „Alle Projekte“.</p>
+</dialog>
 <dialog id="library" aria-labelledby="libraryTitle">
  <div class="line"><h2 id="libraryTitle">Mediathek</h2><button id="closeLibrary">Schließen ×</button></div>
  <div class="mediaTools">
@@ -98,6 +125,6 @@ import '../../styles/controll.css'
  </div>
  <p id="storage"></p>
 </dialog>
-<footer><span>JR Controll · 0.3</span><span>Nur Testdaten · Keine Veröffentlichung</span><a href="/vorschau/">Zur Website ↗</a></footer>
+<footer><span>JR Controll · 0.4</span><span>Nur Testdaten · Keine Veröffentlichung</span><a href="/vorschau/">Zur Website ↗</a></footer>
 <script>import '../../scripts/controll'</script>
 </body></html>
