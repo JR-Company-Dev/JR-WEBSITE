@@ -1,0 +1,170 @@
+---
+import Preview from '../../layouts/Preview.astro'
+import Copy from '../../components/Copy.astro'
+import Brand from '../../components/Brand.astro'
+import Artwork from '../../components/Artwork.astro'
+import {projects,projectUrl,pillars} from '../../data/portfolio'
+import {articles} from '../../data/sections'
+import {pillar} from '../../data/illustrations'
+const systems=['Experience','Collection','Editorial']
+const anchors=['geschichte','kunst','kultur','symbolismus']
+const variants=[
+ [['Signet','Monogram'],['Säulen','Pillars']],
+ [['Galerie','Gallery'],['Index','Index']],
+ [['Titelbild','Cover'],['Lesesatz','Reading']]
+]
+---
+<Preview title={['Designstudie 03','Design study 03']}>
+ <div class="study">
+  <div class="controls">
+   <small><Copy pair={['Studie 03','Study 03']}/></small>
+   <div class="systems">{systems.map((s,i)=><a href={'#'+s.toLowerCase()} aria-current={i===0?'location':undefined}>{s}</a>)}</div>
+   {variants.map((pair,i)=><div class="switch" hidden={i!==0}>
+    {pair.map((names,j)=><button aria-pressed={j===0?'true':'false'}>{j?'B':'A'} · <Copy pair={names}/></button>)}
+   </div>)}
+  </div>
+  <section id="experience" class="sample exp">
+   <div class="row"><small>JR / 01</small><small><Copy pair={['Motion- und Produktdesigner','Motion & Product Designer']}/></small></div>
+   <div class="hero-study">
+    <h1>Josua <br/>Rahn</h1>
+    <div class="medal">
+     <svg viewBox="-250 -250 500 500" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle r="238" stroke-width=".6"/><circle r="222" stroke-dasharray="1 4.812" stroke-width="8"/>
+      {Array.from({length:36},(_,i)=><path transform={'rotate('+10*i+')'} d="M0 -209 Q-95 -134 0 -107 Q95 -134 0 -209Z" stroke-width="1"/>)}
+      <circle r="103"/><circle r="97" stroke-width=".5"/>
+     </svg>
+     <div><Brand/></div>
+    </div>
+    <div class="temple">{pillars.map((p,i)=><a href={'/vorschau/philosophy/#'+anchors[i]}><span set:html={pillar(i)}/><Copy pair={p.name}/></a>)}</div>
+   </div>
+   <div class="row"><a href="/vorschau/#collection">Collection ↓</a><a href="/vorschau/philosophy/">Philosophy ↗</a></div>
+  </section>
+  <section id="study-collection" class="sample works" hidden>
+   <div class="row"><small>JR / 02</small><a href="/vorschau/archive/">Archive ↗</a></div>
+   <h1>Collection</h1>
+   <div class="gallery">
+    {projects.map((p,i)=><a href={projectUrl(p.slug)}>
+     <div class="piece"><Artwork index={p.illustration}/></div>
+     <small>0{i+1}</small><h2><Copy pair={p.title}/></h2><span>{p.service}</span><b>↗</b>
+    </a>)}
+   </div>
+  </section>
+  <section id="editorial" class="sample red" hidden>
+   <div class="row"><small>JR Editorial / 03</small><small><Copy pair={['Textentwurf','Draft copy']}/></small></div>
+   <div class="spread">
+    <div class="imprint" aria-hidden="true">
+     <svg viewBox="0 0 400 450" fill="none" stroke="currentColor">
+      {Array.from({length:21},(_,i)=><path d="M 0 -155 L 55 -155 Q 138 -145 138 -60 V 60 Q 138 145 55 155 H -55 Q -138 145 -138 60 V -60 Q -138 -145 -55 -155 Z" transform={'translate(200 225) rotate('+((i-10)*1.6)+') scale('+(1.22-i*.029)+')'} stroke-width={i%5===0?2:.65}/>)}
+     </svg>
+     <div><Brand/></div>
+    </div>
+    <div class="story">
+     <small><Copy pair={articles[0].topic}/> &nbsp; / &nbsp; Josua Rahn</small>
+     <h1><Copy pair={articles[0].title}/></h1>
+     <p><Copy pair={articles[0].intro}/></p>
+     <p class="excerpt"><Copy pair={['Ein Siegelring zeigt sein Motiv zweimal. Einmal als Vertiefung im Metall und einmal als Relief im Wachs. Zwischen beiden Bildern liegt eine Bewegung der Hand.','A signet ring shows its motif twice. Once as a recess in metal and once as a relief in wax. Between the two images lies a movement of the hand.']}/></p>
+     <a href="/vorschau/editorial/">JR Editorial ↗</a>
+    </div>
+   </div>
+  </section>
+ </div>
+</Preview>
+<script>
+ const tabs=[...document.querySelectorAll<HTMLAnchorElement>('.systems a')]
+ const groups=[...document.querySelectorAll<HTMLElement>('.switch')]
+ const panels=[...document.querySelectorAll<HTMLElement>('.sample')]
+ function show(){
+  const active=Math.max(0,tabs.findIndex(a=>a.hash===location.hash))
+  tabs.forEach((a,i)=>{
+   if(i===active)a.setAttribute('aria-current','location')
+   else a.removeAttribute('aria-current')
+   groups[i].hidden=panels[i].hidden=i!==active
+  })
+  window.scrollTo(0,0)
+ }
+ groups.forEach((group,i)=>{
+  const choices=group.querySelectorAll('button')
+  choices.forEach((btn,n)=>btn.onclick=()=>{
+   choices.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
+   panels[i].classList.toggle('alt',n===1)
+  })
+ })
+ window.addEventListener('hashchange',show)
+ show()
+</script>
+<style>
+.controls,.systems,.switch{display:flex;align-items:center;gap:2vw}
+.controls{justify-content:space-between;padding:12px var(--pad);border-bottom:1px solid;min-height:60px;font-size:14px}
+.controls a,.controls button{padding:7px 0;opacity:.63}
+.controls [aria-current],.controls [aria-pressed=true]{opacity:1;text-decoration:underline;text-underline-offset:6px}
+.sample{min-height:calc(100svh - 128px);padding:3vh var(--pad) 4vh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.exp{background:var(--blue);color:var(--white)}
+.exp .row a,.medal,.temple a:hover{color:var(--yellow)}
+.hero-study,.spread{display:grid;grid-template-columns:1fr 1fr;align-items:center;margin:3vh 0}
+.hero-study h1{font-size:min(18vw,31vh);line-height:.8;letter-spacing:-.08em;padding-bottom:.1em}
+.medal,.imprint{position:relative;width:min(45vw,63svh);justify-self:center}
+.medal>svg,.imprint>svg{width:100%;display:block}
+.medal div,.imprint div{position:absolute;inset:36% 40%}
+.medal :global(path[pathLength]),.imprint :global(path[pathLength]){stroke-width:32px!important}
+.temple,.alt .medal{display:none}
+.alt .temple{display:grid;grid-template-columns:repeat(4,1fr);gap:1vw}
+.temple a{display:grid;justify-items:center;font-size:clamp(11px,1vw,20px)}
+.temple a>span{width:100%;display:block}
+.temple :global(svg){width:100%;height:auto}
+.exp.alt h1{font-size:min(14vw,27vh)}
+.works h1{font-size:clamp(60px,10vw,18vh);margin:.18em 0}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw}
+.gallery a{display:grid;grid-template-columns:auto 1fr auto;gap:.4em 1em;align-items:baseline}
+.gallery h2{font-size:clamp(28px,3.8vw,82px)}
+.gallery a>span{grid-column:2;font-size:.9em}
+.gallery b{font-weight:400;grid-row:2;grid-column:3;font-size:1.5em}
+.piece{grid-column:1/-1;background:color-mix(in srgb,var(--type) 7%,var(--surface));display:grid;place-items:center;height:min(29vw,44vh);overflow:hidden}
+.piece :global(svg){height:90%;width:90%}
+.gallery a:hover{text-decoration:none}
+.gallery a:hover :global(svg){transform:scale(1.09)}
+.works.alt{justify-content:start}
+.alt .gallery{display:block}
+.alt .gallery a{grid-template-columns:4% 1fr 18% 19% auto;align-items:center;border-top:1px solid;padding-block:1vh}
+.alt .gallery b,.alt .gallery a>span{grid-area:auto}
+.alt .piece{grid-column:3;grid-row:1;background:transparent;height:15vh}
+.alt .gallery h2{font-size:5.5vw}
+.red{background:var(--editorial);color:var(--white)}
+.red>.row{padding-bottom:1em;border-bottom:1px solid}
+.spread{flex:1}
+.imprint{width:min(39vw,55svh)}
+.story{padding:3vw}
+.story h1{font-size:clamp(56px,8vw,17vh);line-height:.95;margin:.25em 0}
+.story p{max-width:31ch;font-size:clamp(22px,2.1vw,50px);font-family:var(--display);line-height:1.15}
+.story a{display:inline-block;margin-top:2em;border-bottom:1px solid}
+.excerpt{display:none}
+.red.alt{background:var(--surface);color:var(--type);border-top:8px solid var(--editorial)}
+.red.alt .spread{grid-template-columns:30% 70%}
+.alt .imprint{width:90%;color:var(--editorial)}
+.alt .story h1{font-size:7vw}
+.alt .excerpt{display:block;margin-top:1.5em;font:inherit;line-height:1.65;max-width:48ch}
+@media(prefers-reduced-motion:no-preference){
+ :global(html[data-motion=full]) .medal>svg,:global(html[data-motion=full]) .piece :global(svg){transition:transform .75s var(--settle)}
+ .medal:hover>svg{transform:rotate(15deg)}
+}
+@media(max-width:800px){
+ .controls{display:grid;grid-template-columns:auto 1fr;font-size:13px;gap:4px}
+ .systems,.switch{gap:4vw;justify-content:flex-end}
+ .switch{grid-column:1/-1;justify-content:center}
+ .sample{min-height:calc(100svh - 155px)}
+ .hero-study,.spread,.red.alt .spread{grid-template-columns:100%;gap:3vh}
+ .hero-study h1,.exp.alt h1{font-size:17vw;letter-spacing:-.06em}
+ .hero-study br{display:none}
+ .hero-study h1::first-line{line-height:1}
+ .medal,.imprint{width:min(72vw,39svh)}
+ .alt .imprint{width:32vw}
+ .gallery{grid-template-columns:1fr;gap:2em}
+ .piece{height:60vw}
+ .alt .gallery a{grid-template-columns:6% 1fr 23% auto;gap:4px}
+ .alt .gallery h2,.alt .story h1{font-size:9vw}
+ .alt .gallery a>span{grid-column:2;grid-row:2}
+ .alt .piece{height:20vw;grid-row:1/3}
+ .story{padding:0}
+ .sample small{font-size:10px}
+ .exp .row small:last-child{text-align:right}
+}
+</style>

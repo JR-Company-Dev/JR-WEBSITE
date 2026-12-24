@@ -2,7 +2,7 @@
 import Brand from './Brand.astro'
 import Copy from './Copy.astro'
 const site='https://josuarahn.com/'
-const email:string=''
+const email:string='mail@josuarahn.com'
 const roles=['Motion- und Produktdesigner','Motion & Product Designer']
 const cards=roles.map(role=>'data:text/vcard;charset=utf-8,'+encodeURIComponent([
  'BEGIN:VCARD','VERSION:3.0','N:Rahn;Josua;;;','FN:Josua Rahn','TITLE:'+role,
@@ -44,12 +44,12 @@ const cards=roles.map(role=>'data:text/vcard;charset=utf-8,'+encodeURIComponent(
     <span class="face reverse">
      <span class="identity">Josua Rahn</span>
      <span><Copy pair={roles}/></span>
-     <span class="address">{email||'josuarahn.com'}</span>
+     <span class="address">josuarahn.com</span>
      <span class="back-mark"><Brand/></span>
      <span class="corners last">II / II</span>
     </span>
    </span>
-   <span id="turn">↻ &nbsp;<Copy pair={['Karte drehen','Turn card']}/></span>
+   <span id="turn">↻ &nbsp;<Copy pair={['Karte drehen · Platzhalter','Turn card · Placeholder']}/></span>
   </button>
  </div>
 </section>
