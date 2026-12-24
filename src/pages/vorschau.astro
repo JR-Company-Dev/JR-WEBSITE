@@ -4,13 +4,14 @@ import {offerings} from '../data/sections'
 import Brand from '../components/Brand.astro'
 import Copy from '../components/Copy.astro'
 
+import Persona from '../components/Persona.astro'
 import Collection from '../components/Collection.astro'
 import Pillars from '../components/Pillars.astro'
 import {manifesto,services,vocabulary} from '../data/portfolio'
 ---
 <Preview>
   <section id="home">
-   <div class="row"><small>JR &nbsp; / &nbsp; Portfolio</small><small><Copy pair={['Vorschau 14','Preview 14']}/></small></div>
+   <div class="row"><small>JR &nbsp; / &nbsp; Portfolio</small><small><Copy pair={['Vorschau 15','Preview 15']}/></small></div>
    <div class="hero"><div><h1 aria-label="Josua Rahn"><Brand name/></h1><p><Copy pair={['Motion- und Produktdesigner','Motion & Product Designer']}/></p></div>
     <div class="emblem"><Brand/></div>
    </div>
@@ -31,11 +32,5 @@ import {manifesto,services,vocabulary} from '../data/portfolio'
    <div class="tags">{vocabulary.map(pair=><Copy pair={pair}/>)}</div>
    <a class="philosophy-more" href="/vorschau/philosophy/"><Copy pair={['Die vier Säulen erkunden','Explore the four pillars']}/> ↗</a></div>
   </section>
-  <section id="about" class="split">
-   <small>04 / About</small><div><h2>Josua Rahn</h2><p><Copy pair={['Platz für meinen persönlichen Text.','Space for my personal introduction.']}/></p></div>
-  </section>
-  <section id="contact"><div class="row"><small>05 / Contact</small><div class="logo"><Brand/></div></div>
-   <div role="img" aria-label="Josua Rahn"><Brand name/></div>
-   <p><Copy pair={['Kontaktdaten folgen.','Contact details coming soon.']}/></p>
-  </section>
+  <Persona/>
 </Preview>

@@ -25,7 +25,7 @@ function syncMotion(){
         delay+=60
       }
     },{rootMargin:'0px 0px -3% 0px'})
-    document.querySelectorAll('#services h3,.editorialLink h2,#philosophy h2,#philosophy p,.tags,#about h2,#contact .signature,.steps>div,.stories article').forEach(el=>observer!.observe(el))
+    document.querySelectorAll('#services h3,.editorialLink h2,#philosophy h2,#philosophy p,.tags,#about h2,#contact .card-info,.steps>div,.stories article').forEach(el=>observer!.observe(el))
   }
   document.dispatchEvent(new Event('jr-motion'))
 }
