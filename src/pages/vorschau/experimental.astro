@@ -1,7 +1,7 @@
 ---
 import Preview from '../../layouts/Preview.astro'
 import Copy from '../../components/Copy.astro'
-import {projects,projectUrl} from '../../data/portfolio'
+import {samples as projects,projectUrl} from '../../data/portfolio'
 import '../../styles/experimental.css'
 const studies=['alve','siegelring','ornament'].map(slug=>projects.find(p=>p.slug===slug)!)
 ---

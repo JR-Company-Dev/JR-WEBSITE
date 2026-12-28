@@ -1,12 +1,12 @@
 import {offerings} from '../data/sections'
 import {setupPosts,coverUses} from './posts'
-import {projects as samples,services} from '../data/portfolio'
+import {samples,projects,projectUrl,services} from '../data/portfolio'
 import {media,setupMedia,importFiles} from './media'
 type Pose=[number,number,number,number,number]
 type Points=[number,number,number,number]
 type Track={curve:number,keys:Record<number,Pose>,points?:Points}
-type Layer=Track & {kind:'title'|'text'|'asset',text:string[],art:number,mobile?:Track}
-type Project={title:string[],category:string,year:string,ready:boolean,targets:string[],example?:number}
+type Layer=Track & {kind:'title'|'text'|'asset',text:string[],art:number,coverSlug?:string,mobile?:Track}
+type Project={title:string[],category:string,year:string,ready:boolean,targets:string[],example?:number,sourceSlug?:string}
 type Scene={project?:Project,palette:number,layers:Layer[]}
 const get=<T extends HTMLElement=HTMLButtonElement>(id:string)=>document.getElementById(id) as T
 const select=(id:string)=>get<HTMLSelectElement>(id)
@@ -18,6 +18,16 @@ function initial(p?:Project):Scene{
  const example=p?.example===undefined?undefined:samples[p.example]
  const name=p?[p.title[0],p.title[1]||p.title[0]]:['Josua Rahn','Josua Rahn']
  const layers=[layer('title',name,31,45)]
+ const record=projects.find(r=>r.slug===p?.sourceSlug)
+ if(record){
+  layers[0].keys[0]=[50,record.poster?17:45,Math.min(96,1480/record.name.length),0,100]
+  if(record.poster){
+   const image=layer('asset',[],50,61)
+   image.coverSlug=record.slug
+   image.keys[0][2]=185
+   layers.unshift(image)
+  }
+ }
  if(example||!p){
   const asset=layer('asset',[],78,50,example?.illustration??3)
   asset.keys[100]=[74,44,114,14,100]
@@ -25,14 +35,17 @@ function initial(p?:Project):Scene{
  }
  return {project:p,palette:!p?0:p.example===0?2:1,layers}
 }
-const key='jr-controll-draft-v2'
+const key='jr-controll-draft-v3'
+let migrated=false
 let scenes:Scene[]=[initial(),...samples.map((sample,i)=>initial({
  title:[...sample.title],category:sample.service,year:String(sample.year),
  ready:true,targets:[...(sample.featured?['collection']:[]),'archive','experimental',
   ...offerings.filter(o=>o.title===sample.service).map(o=>o.slug)],example:i
 }))]
 try{
- const saved=JSON.parse(localStorage.getItem(key)||'null')
+ const currentVersion=localStorage.getItem(key)
+ const saved=JSON.parse(currentVersion||localStorage.getItem('jr-controll-draft-v2')||'null')
+ migrated=!!currentVersion
  if(Array.isArray(saved)&&saved.length&&saved.every((s,i)=>s.layers?.length&&(!i||s.project))){
   // Retain explicit choices from the two-list editor. Only seed new
   // destinations for the three original samples shown by the frontend.
@@ -58,11 +71,23 @@ try{
   }
  }
 }catch{}
+if(!migrated){
+ const imports=projects.map(p=>initial({
+  sourceSlug:p.slug,title:[...p.title],category:p.service,year:'',ready:true,
+  targets:[...(p.featured?['collection']:[]),'archive',...offerings.filter(o=>p.categories.includes(o.title)).map(o=>o.slug)]
+ }))
+ // Keep existing local edits. New installations start with the live portfolio.
+ let prior=scenes.slice(1)
+ try{
+  if(!localStorage.getItem('jr-controll-draft-v1')&&!localStorage.getItem('jr-controll-draft-v2'))prior=[]
+ }catch{}
+ scenes=[scenes[0],...imports,...prior]
+}
 let moduleId=0,active=scenes[0].layers.length-1,phone=false,motion=false,preview=false,time=0,frame=0
 const scene=()=>scenes[moduleId]
 const current=()=>scene().layers[active]
 const lang=()=>select('lang').selectedIndex
-const label=(l:Layer)=>l.kind==='asset'?(['ALVE','Siegelring','Ornament','JR-Logo'][l.art]||media.get(l.art)?.name||'Medium'):l.text[lang()]||'Text'
+const label=(l:Layer)=>l.coverSlug?'Titelbild':l.kind==='asset'?(['ALVE','Siegelring','Ornament','JR-Logo'][l.art]||media.get(l.art)?.name||'Medium'):l.text[lang()]||'Text'
 const undo:string[]=[],redo:string[]=[]
 function snapshot(){return JSON.stringify({scenes,moduleId,active,time,phone})}
 function remember(){
@@ -229,6 +254,10 @@ function render(){
   const el=document.createElement('div')
   el.className='layer '+l.kind
   if(l.kind!=='asset')el.textContent=label(l)
+  else if(l.coverSlug){
+   const poster=projects.find(r=>r.slug===l.coverSlug)?.poster
+   if(poster){const img=new Image();img.src=poster;el.append(img)}
+  }
   else if(l.art<4){
    const svg=bin.querySelector('[data-art="'+l.art+'"] svg')!.cloneNode(true) as SVGElement
    for(const node of svg.querySelectorAll('[id]')){
@@ -402,7 +431,7 @@ function updateModules(){
  menu.replaceChildren(new Option('Startseite · Hero'),...scenes.slice(1).map(s=>new Option(titleOf(s.project!))))
  menu.selectedIndex=moduleId
 }
-select('category').replaceChildren(...[...services,'Experimental','Persönliches Projekt'].map(s=>new Option(s)))
+select('category').replaceChildren(...[...services,'Fotografie','Experimental','Persönliches Projekt'].map(s=>new Option(s)))
 const targets=Array.from(manager.querySelectorAll<HTMLInputElement>('input[data-target]'))
 const canSort=()=>group.value==='all'&&!search.value.trim()
 function matches(p:Project){
@@ -422,7 +451,7 @@ function showProjects(){
   ids.push(i)
   const button=oldButtons[ids.length-1]??document.createElement('button'),number=document.createElement('span'),detail=document.createElement('small')
   number.textContent=String(i).padStart(2,'0')
-  detail.textContent=[p.category,p.year,p.ready?'Bereit':'Entwurf'].filter(Boolean).join(' · ')
+  detail.textContent=[p.category,p.year,p.example!==undefined?'Studie':'',p.ready?'Bereit':'Entwurf'].filter(Boolean).join(' · ')
   const destinations=document.createElement('small')
   destinations.textContent='↗ '+(targets.filter(t=>p.targets.includes(t.id)).map(t=>t.dataset.target).join(' · ')||'Kein Ziel')
   button.replaceChildren(number,titleOf(p),detail,destinations)
@@ -437,6 +466,12 @@ function showProjects(){
  get('projectDetails').hidden=!chosen
  if(!chosen){list.textContent='Keine Projekte in dieser Ansicht.';return}
  const p=scenes[chosen].project!
+ const imported=projects.find(item=>item.slug===p.sourceSlug)
+ get('sourceProject').hidden=!imported
+ if(imported){
+  get<HTMLAnchorElement>('sourceProject').href=projectUrl(imported.slug)
+  get('sourceProject').textContent=imported.vimeo?'Originaltext und Vimeo ↗':'Projektseite ↗'
+ }
  inputField('nameDE').value=p.title[0]
  inputField('nameEN').value=p.title[1]
  inputField('projectYear').value=p.year

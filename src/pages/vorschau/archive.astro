@@ -1,18 +1,22 @@
 ---
 import Preview from '../../layouts/Preview.astro'
-import {archive,projectUrl} from '../../data/portfolio'
+import {archive,pillars,projectUrl} from '../../data/portfolio'
 import Copy from '../../components/Copy.astro'
-import Artwork from '../../components/Artwork.astro'
+
 ---
 <Preview title={['Archiv','Archive']}>
  <section class="frame archive">
-  <div class="row heading"><h1>Archive</h1><small><Copy pair={['Studie · Beispieljahre','Study · Sample years']}/></small></div>
+  <div class="row heading"><h1>Archive</h1><small><Copy pair={['Projekte und persönliche Arbeiten','Projects and personal work']}/></small></div>
   <div class="filters">
    <label><small><Copy pair={['Suche','Search']}/></small><input type="search" id="query" autocomplete="off"/></label>
-   {['service','year'].map((key,i)=><label><small><Copy pair={i?['Jahr','Year']:['Bereich','Discipline']}/></small>
-    <select id={key}><option value="" data-de="Alle" data-en="All">Alle</option>
-     {[...new Set(archive.map(p=>i?p.year:p.service))].map(value=><option value={value}>{value}</option>)}
-    </select></label>)}
+   <label><small><Copy pair={['Bereich','Discipline']}/></small>
+    <select id="service"><option value="" data-de="Alle" data-en="All">Alle</option>
+     {[...new Set(archive.flatMap(p=>p.categories))].map(value=><option value={value} data-de={value} data-en={value==='Fotografie'?'Photography':value}>{value}</option>)}
+    </select></label>
+   <label><small><Copy pair={['Säule','Pillar']}/></small>
+    <select id="pillar"><option value="" data-de="Alle" data-en="All">Alle</option>
+     {pillars.map(({name},i)=><option value={i} data-de={name[0]} data-en={name[1]}>{name[0]}</option>)}
+    </select></label>
    <button id="clear"><Copy pair={['Zurücksetzen','Reset']}/></button>
   </div>
   <div class="row controls">
@@ -21,9 +25,9 @@ import Artwork from '../../components/Artwork.astro'
     <button data-layout="list" aria-pressed="false"><Copy pair={['Liste','List']}/></button></div>
   </div>
   <div id="works">
-   {archive.map(p=><a href={projectUrl(p.slug)} data-year={p.year} data-service={p.service} data-search={[...p.title,...p.media,p.service,p.year].join(' ')}>
-    <div class="visual"><div class="project-media" style={'view-transition-name:jr-'+p.slug}><Artwork index={p.illustration}/></div></div>
-    <h2><Copy pair={p.title}/></h2><span>{p.service}</span><small>{p.year}</small><span aria-hidden="true">↗</span>
+   {archive.map(p=><a href={projectUrl(p.slug)} data-pillar={p.themes.join(',')} data-service={p.categories.join(',')} data-search={[...p.title,...p.media,...p.categories,...p.themes.flatMap(i=>pillars[i].name),...p.body].join(' ')}>
+    <div class="visual"><div class="project-media" style={'view-transition-name:jr-'+p.slug}> {p.poster?<img src={p.poster} alt="" loading="lazy"/>:<div class="photo-pending"><Copy pair={['Fotografie · Bilder folgen','Photography · Images to come']}/></div>}</div></div>
+    <h2><Copy pair={p.title}/></h2><span><Copy pair={p.service==='Fotografie'?['Persönliche Fotografie','Personal photography']:[p.service,p.service]}/></span><small>{p.vimeo?'Vimeo':''}</small><span aria-hidden="true">↗</span>
    </a>)}
   </div>
   <p id="empty" hidden><Copy pair={['Keine Treffer. Ändere die Suche oder setze die Filter zurück.','No results. Try a different search or reset the filters.']}/></p>
@@ -34,9 +38,9 @@ import Artwork from '../../components/Artwork.astro'
  const items=works.querySelectorAll('a')
  const layouts=document.querySelectorAll<HTMLButtonElement>('[data-layout]')
  const query=document.querySelector<HTMLInputElement>('#query')!
- const year=document.querySelector<HTMLSelectElement>('#year')!
+ const pillar=document.querySelector<HTMLSelectElement>('#pillar')!
  const service=document.querySelector<HTMLSelectElement>('#service')!
- const cache='jr-archive-04'
+ const cache='jr-archive-17'
  let layout='grid'
  const normalize=(text:string)=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
  function refresh(){
@@ -44,22 +48,22 @@ import Artwork from '../../components/Artwork.astro'
    let count=0
    items.forEach(item=>{
      const data=item.dataset
-     item.hidden=!!((year.value && data.year!==year.value)||(service.value && data.service!==service.value)||!terms.every(t=>normalize(data.search!).includes(t)))
+     item.hidden=!!((pillar.value && !data.pillar!.split(',').includes(pillar.value))||(service.value && !data.service!.split(',').includes(service.value))||!terms.every(t=>normalize(data.search!).includes(t)))
      if(!item.hidden)count++
    })
    document.querySelector('#matches')!.textContent=String(count)
    document.querySelector('#empty')!.toggleAttribute('hidden',count!==0)
    works.classList.toggle('list',layout==='list')
    layouts.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.layout===layout)))
-   try{sessionStorage.setItem(cache,JSON.stringify([query.value,year.value,service.value,layout]))}catch{}
+   try{sessionStorage.setItem(cache,JSON.stringify([query.value,pillar.value,service.value,layout]))}catch{}
  }
  try{
    const saved=JSON.parse(sessionStorage.getItem(cache)||'null')
-   if(saved) [query.value,year.value,service.value,layout]=saved
+   if(saved) [query.value,pillar.value,service.value,layout]=saved
  }catch{}
  layouts.forEach(btn=>btn.onclick=()=>{layout=btn.dataset.layout!;refresh()})
- for(const field of [query,year,service])field.addEventListener('input',refresh)
- document.querySelector('#clear')!.addEventListener('click',()=>{query.value=year.value=service.value='';refresh();query.focus()})
+ for(const field of [query,pillar,service])field.addEventListener('input',refresh)
+ document.querySelector('#clear')!.addEventListener('click',()=>{query.value=pillar.value=service.value='';refresh();query.focus()})
  window.addEventListener('pageshow',refresh)
  refresh()
 </script>

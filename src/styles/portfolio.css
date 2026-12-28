@@ -238,3 +238,26 @@ a.project:hover{text-decoration:none}
 .experimentLink{background:var(--ink);color:var(--white)}
 @media(min-width:851px) and (max-width:1180px){header #links{gap:1.25vw;font-size:13px}}
 .philosophy-more{display:inline-block;margin-top:2.5em;color:var(--yellow);padding-block:.6em;border-bottom:1px solid}
+#collection .project-media img,#works .project-media img,.photo-pending{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+#works .visual{padding:0}
+#works .photo-pending{display:grid;place-items:center;text-align:center;padding:1em;font-size:.88em}
+#works.list .photo-pending{font-size:0}
+#works h2,#works a,.next>span,#collection h2{min-width:0;overflow-wrap:anywhere}
+#collection .project>div:first-child{padding-right:2vw;min-width:0}
+#collection h2{font-size:clamp(38px,6.1vw,122px)}
+#collection .project{min-height:0;padding:5vw 0;row-gap:2em}
+#collection .bar>.row{padding-bottom:.5em}
+#works:not(.list) a{grid-template-columns:minmax(0,1fr) auto}
+#works:not(.list) h2{font-size:clamp(26px,3vw,68px)}
+#works.list h2{font-size:clamp(21px,3vw,64px)}
+@media(max-width:750px){
+ #collection h2{font-size:12vw}
+ #works:not(.list) h2{font-size:7vw}
+ .filters{grid-template-columns:1fr 1fr}
+ .filters button{grid-column:1/-1}
+}
+@media(max-width:1050px){
+ #collection .bar{flex-direction:column;align-items:stretch}
+ #collection .bar>.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3em 1em;white-space:normal;align-items:start}
+ #collection .bar button{text-align:left;line-height:1.55}
+}

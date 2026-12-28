@@ -1,7 +1,8 @@
+import records from './migration.json'
 // Zweisprachige Entwürfe. Nur öffentlich zeigbare Inhalte hier ablegen.
 export const services = ['3D Motion Design','Product Design','Jewelry Design','Creative Direction']
 // Beispieljahre dienen ausschließlich zum Testen der Archivfilter.
-export const projects = [
+export const samples = [
   { slug:'alve', featured:true, year:2026, illustration:0,
     title:['ALVE','ALVE'], service:services[0], media:['Produktanimation','Product animation'],
     process:['Lichtstudie und finaler Frame','Lighting study and final frame'] },
@@ -11,7 +12,12 @@ export const projects = [
   { slug:'ornament', featured:false, year:2025, illustration:2,
     title:['Ornament','Ornament'], service:'Experimental', media:['Geometriestudie','Geometry study'] }
 ]
-export const archive = [...projects].sort((a,b)=>b.year-a.year)
+export const projects=records.map(record=>{
+ const categories=record.disciplines.map(i=>services[i])
+ if(!categories.length)categories.push('Fotografie')
+ return {...record,title:[record.name,record.name],media:[record.subtitle,record.subtitle],categories,service:categories[0]}
+})
+export const archive=projects
 export const collection = projects.filter(p=>p.featured)
 export const projectUrl = (slug:string)=>'/vorschau/projekte/'+slug+'/'
 export const pillars = [

@@ -1,28 +1,108 @@
 ---
-import MediaPreview from '../../../components/MediaPreview.astro'
 import Preview from '../../../layouts/Preview.astro'
-import {archive,projectUrl} from '../../../data/portfolio'
+import {archive,samples,projectUrl,pillars} from '../../../data/portfolio'
 import Copy from '../../../components/Copy.astro'
 import Artwork from '../../../components/Artwork.astro'
+import MediaPreview from '../../../components/MediaPreview.astro'
 export function getStaticPaths(){
- return archive.map((item,i)=>({params:{slug:item.slug},props:{item,next:archive[(i+1)%archive.length],i}}))
+ return [archive,samples].flatMap(list=>list.map((item,i)=>({params:{slug:item.slug},props:{item,next:list[(i+1)%list.length],i,total:list.length}})))
 }
-const {item,next,i}=Astro.props
+const {item,next,i,total}=Astro.props
+const imported='body' in item
+const grimani=item.slug==='grimani-capsule-collection'
+const monimos=item.slug==='monimos'
+const charms=item.slug==='overgrown-objects'
+const headings=grimani?[3,4,6,8,10,11,14,16,18,20,22,24,26]:monimos?[0,1,7,11,15,16,20,25,29,35,44,45,50]:charms?[0,1,2]:[]
+const groups:Record<number,number[]>=grimani?{2:[0,1],10:[1,9],13:[9,13],15:[13,16],17:[16,19],19:[19,22],21:[22,25],23:[25,28],25:[28,31],27:[31,34]}:charms?{0:[1,4],1:[4,7],2:[7,10]}:monimos?{14:[0,1],43:[1,2],56:[2,5]}:{}
 ---
 <Preview title={item.title}>
  <article class="work frame">
-  <div class="row rule"><a href="/vorschau/archive/">← Archive</a><small>{String(i+1).padStart(2,'0')} / {String(archive.length).padStart(2,'0')}</small></div>
-  <div class="spread">
-   <div>
-    <small>{item.service}</small>
-    <h1><Copy pair={item.title}/></h1>
-    <p><Copy pair={item.media}/></p>
-    <p class="note"><Copy pair={['Layoutprobe mit Platzhaltergrafik','Layout study with placeholder artwork']}/></p>
+  <div class="row rule"><a href="/vorschau/archive/">← Archive</a><small>{String(i+1).padStart(2,'0')} / {String(total).padStart(2,'0')}</small></div>
+  {imported?<div class="migrated">
+   <div class="mast">
+    <h1>{item.name}</h1>
+    <div><small><Copy pair={item.service==='Fotografie'?['Persönliche Fotografie','Personal photography']:[item.categories.join(' · '),item.categories.join(' · ')]}/></small>
+     <p>{item.subtitle}</p>
+    </div>
    </div>
-   <div class="project-media" style={'view-transition-name:jr-'+item.slug}><Artwork index={item.illustration}/></div>
-  </div>
-  <MediaPreview/>
-  {item.process && <details><summary>Behind the Process</summary><p><Copy pair={['Platzhalter','Placeholder']}/> · <Copy pair={item.process}/></p></details>}
+   {item.vimeo?<div>
+    <div class="film">
+     <button id="watch" data-player={item.vimeo} data-name={item.name}>
+      <img src={item.poster} alt="" fetchpriority="high"/>
+      <span>▶ &nbsp; <Copy pair={['Auf dieser Seite abspielen','Play on this page']}/></span>
+     </button>
+    </div>
+    <div class="row caption"><span><Copy pair={['Beim Start wird der Vimeo-Player geladen.','Starting the film loads the Vimeo player.']}/></span><a href={item.vimeo} target="_blank" rel="noopener">Vimeo ↗</a></div>
+   </div>:charms?<img class="primary" src={item.poster} alt={item.name}/>:null}
+   <div class="copygrid">
+    <div class="themes">
+     <small><Copy pair={['Originaltext · DE','Original text · DE']}/></small>
+     {item.themes.map((n:number)=><a href={'/vorschau/philosophy/#'+['geschichte','kunst','kultur','symbolismus'][n]}><Copy pair={pillars[n].name}/> ↗</a>)}
+    </div>
+    <div class="original" lang="de">
+     {item.body.map((line:string,j:number)=><Fragment>
+      {headings.includes(j)?<h2>{line}</h2>:<p class:list={{bullet:line.startsWith('-')}}>{line}</p>}
+      {groups[j]&&<div class="plates">
+       {item.images.slice(...groups[j]).map((src:string,k:number)=><a href={src} target="_blank" rel="noopener"><img loading="lazy" decoding="async" src={src} alt={item.name+' · '+String(groups[j][0]+k+1).padStart(2,'0')}/></a>)}
+      </div>}
+     </Fragment>)}
+    </div>
+   </div>
+   {!item.poster&&<div class="row rule"><Copy pair={['Bilder folgen','Images to come']}/><a href={item.source} rel="noopener" target="_blank"><Copy pair={['Fotos auf der bisherigen Website','Photos on the original website']}/> ↗</a></div>}
+  </div>:<Fragment>
+   <div class="spread">
+    <div><small>{item.service}</small><h1><Copy pair={item.title}/></h1><p><Copy pair={item.media}/></p>
+    <p class="note"><Copy pair={['Layoutprobe mit Platzhaltergrafik','Layout study with placeholder artwork']}/></p></div>
+    <div class="project-media"><Artwork index={item.illustration}/></div>
+   </div>
+   <MediaPreview/>
+   {item.process && <details><summary>Behind the Process</summary><p><Copy pair={['Platzhalter','Placeholder']}/> · <Copy pair={item.process}/></p></details>}
+  </Fragment>}
   <a class="row next" href={projectUrl(next.slug)}><small><Copy pair={['Nächstes Projekt','Next project']}/></small><span><Copy pair={next.title}/> →</span></a>
  </article>
 </Preview>
+<script>
+ const button=document.querySelector<HTMLButtonElement>('#watch')
+ if(button)button.onclick=()=>{
+  const player=document.createElement('iframe')
+  const url=new URL(button.dataset.player!)
+  url.searchParams.set('dnt','1')
+  url.searchParams.set('autoplay','1')
+  player.title=button.dataset.name!
+  player.allow='autoplay; fullscreen; picture-in-picture'
+  player.allowFullscreen=true
+  player.src=url.href
+  button.replaceWith(player)
+  player.focus()
+ }
+</script>
+<style>
+ .mast,.copygrid{display:grid;grid-template-columns:62% 34%;justify-content:space-between;align-items:end;padding-block:4vw}
+ .mast h1{font-size:clamp(58px,8.5vw,166px);line-height:.96;overflow-wrap:anywhere}
+ .mast p{margin-top:1em;font-size:clamp(18px,1.65vw,32px)}
+ .film,.primary{width:100%;aspect-ratio:16/9;object-fit:contain;display:block}
+ .film{background:#000}
+ .film button,.film img,.film :global(iframe){position:relative;display:block;width:100%;height:100%;object-fit:contain;border:0}
+ #watch>span{position:absolute;inset:auto auto 5% 3%;padding:.85em 1.15em;color:#fafafa;background:#000d}
+ #watch:hover>span{background:#fafafa;color:#000}
+ .caption{padding:1em 0;font-size:.9em}
+ .caption a{white-space:nowrap}
+ .copygrid{grid-template-columns:23% 73%;align-items:start;padding-block:6vw}
+ .themes{position:sticky;top:98px;display:grid;gap:.7em}
+ .themes small{margin-bottom:1em}
+ .original p{font-size:clamp(17px,1.38vw,26px);max-width:57ch;line-height:1.55;margin-bottom:1.25em}
+ .original p.bullet{margin-bottom:.15em}
+ .original h2{margin:1em 0 .45em;font-size:clamp(34px,4.2vw,90px);overflow-wrap:anywhere}
+ .original h2:first-child{margin-top:0}
+ .plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vw;margin:2.5em 0}
+ .plates a:first-child:nth-last-child(odd){grid-column:1/-1}
+ .plates img{width:100%;height:auto;max-height:80vh;display:block;object-fit:contain}
+ @media(max-width:760px){
+  .mast,.copygrid{grid-template-columns:100%;gap:2em;padding-block:10vw}
+  .mast h1{font-size:12vw}
+  .themes{position:static;display:flex;flex-wrap:wrap}
+  .themes small{width:100%}
+  .caption,#watch>span{font-size:12px}
+  .plates{grid-template-columns:1fr;gap:12px}
+ }
+</style>

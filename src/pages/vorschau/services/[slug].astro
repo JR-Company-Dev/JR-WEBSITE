@@ -8,7 +8,7 @@ export function getStaticPaths(){
  return offerings.map((item,i)=>({params:{slug:item.slug},props:{item,next:offerings[(i+1)%offerings.length],i}}))
 }
 const {item,next,i}=Astro.props
-const references=projects.filter(p=>p.service===item.title)
+const references=projects.filter(p=>p.categories.includes(item.title))
 ---
 <Preview title={[item.title,item.title]}>
  <article class="frame service">
@@ -19,7 +19,7 @@ const references=projects.filter(p=>p.service===item.title)
    <Artwork index={item.art}/>
   </div>
   <div class="steps">{item.stages.map((stage,n)=><div><small>0{n+1}</small><h2><Copy pair={stage}/></h2></div>)}</div>
-  {references.map(ref=><a class="row all-work" href={projectUrl(ref.slug)}><Copy pair={['Beispielprojekt','Sample project']}/><span><Copy pair={ref.title}/> ↗</span></a>)}
+  {references.map(ref=><a class="row all-work" href={projectUrl(ref.slug)}><Copy pair={['Projekt','Project']}/><span><Copy pair={ref.title}/> ↗</span></a>)}
   <a class="row all-work" href="/vorschau/#contact"><Copy pair={['Kontakt','Contact']}/><span>↗</span></a>
   <a class="row next" href={next.url}><small><Copy pair={['Weitere Leistung','Next service']}/></small><span>{next.title} →</span></a>
  </article>

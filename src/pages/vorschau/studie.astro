@@ -2,8 +2,8 @@
 import Preview from '../../layouts/Preview.astro'
 import Copy from '../../components/Copy.astro'
 import Brand from '../../components/Brand.astro'
-import Artwork from '../../components/Artwork.astro'
-import {projects,projectUrl,pillars} from '../../data/portfolio'
+
+import {collection as projects,projectUrl,pillars} from '../../data/portfolio'
 import {articles} from '../../data/sections'
 import {pillar} from '../../data/illustrations'
 const systems=['Experience','Collection','Editorial']
@@ -39,12 +39,12 @@ const variants=[
    </div>
    <div class="row"><a href="/vorschau/#collection">Collection ↓</a><a href="/vorschau/philosophy/">Philosophy ↗</a></div>
   </section>
-  <section id="study-collection" class="sample works" hidden>
+  <section id="collection" class="sample works" hidden>
    <div class="row"><small>JR / 02</small><a href="/vorschau/archive/">Archive ↗</a></div>
    <h1>Collection</h1>
    <div class="gallery">
     {projects.map((p,i)=><a href={projectUrl(p.slug)}>
-     <div class="piece"><Artwork index={p.illustration}/></div>
+     <div class="piece"><img src={p.poster} alt="" loading="lazy"/></div>
      <small>0{i+1}</small><h2><Copy pair={p.title}/></h2><span>{p.service}</span><b>↗</b>
     </a>)}
    </div>
@@ -93,6 +93,12 @@ const variants=[
  show()
 </script>
 <style>
+ #collection.works{background:var(--surface);color:var(--type);padding:3vh var(--pad) 4vh}
+ #collection.works .gallery h2{font-size:clamp(25px,3.8vw,82px);overflow-wrap:anywhere}
+ #collection.works .gallery a{min-width:0}
+ #collection.works .piece{min-width:0}
+ @media(max-width:800px){#collection.works.alt .gallery h2{font-size:6.5vw}}
+
 .controls,.systems,.switch{display:flex;align-items:center;gap:2vw}
 .controls{justify-content:space-between;padding:12px var(--pad);border-bottom:1px solid;min-height:60px;font-size:14px}
 .controls a,.controls button{padding:7px 0;opacity:.63}
@@ -113,15 +119,15 @@ const variants=[
 .temple :global(svg){width:100%;height:auto}
 .exp.alt h1{font-size:min(14vw,27vh)}
 .works h1{font-size:clamp(60px,10vw,18vh);margin:.18em 0}
-.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw}
+.gallery{display:grid;grid-template-columns:repeat(2,1fr);gap:1.6vw}
 .gallery a{display:grid;grid-template-columns:auto 1fr auto;gap:.4em 1em;align-items:baseline}
 .gallery h2{font-size:clamp(28px,3.8vw,82px)}
 .gallery a>span{grid-column:2;font-size:.9em}
 .gallery b{font-weight:400;grid-row:2;grid-column:3;font-size:1.5em}
 .piece{grid-column:1/-1;background:color-mix(in srgb,var(--type) 7%,var(--surface));display:grid;place-items:center;height:min(29vw,44vh);overflow:hidden}
-.piece :global(svg){height:90%;width:90%}
+.piece img{height:100%;width:100%;min-height:0;object-fit:cover} .alt .piece img{object-fit:contain}
 .gallery a:hover{text-decoration:none}
-.gallery a:hover :global(svg){transform:scale(1.09)}
+.gallery a:hover img{transform:scale(1.09)}
 .works.alt{justify-content:start}
 .alt .gallery{display:block}
 .alt .gallery a{grid-template-columns:4% 1fr 18% 19% auto;align-items:center;border-top:1px solid;padding-block:1vh}
@@ -143,7 +149,7 @@ const variants=[
 .alt .story h1{font-size:7vw}
 .alt .excerpt{display:block;margin-top:1.5em;font:inherit;line-height:1.65;max-width:48ch}
 @media(prefers-reduced-motion:no-preference){
- :global(html[data-motion=full]) .medal>svg,:global(html[data-motion=full]) .piece :global(svg){transition:transform .75s var(--settle)}
+ :global(html[data-motion=full]) .medal>svg,:global(html[data-motion=full]) .piece img{transition:transform .75s var(--settle)}
  .medal:hover>svg{transform:rotate(15deg)}
 }
 @media(max-width:800px){

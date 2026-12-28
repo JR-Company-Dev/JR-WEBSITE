@@ -10,12 +10,11 @@ const cards=roles.map(role=>'data:text/vcard;charset=utf-8,'+encodeURIComponent(
 ].join('\r\n')))
 ---
 <section id="about" class="split">
- <small>04 / About<br/><br/><Copy pair={['Textentwurf','Draft copy']}/></small>
+ <small>04 / About</small>
  <div>
   <h2>Josua Rahn</h2>
-  <p class="intro"><Copy pair={['Ich bin Josua, Motion- und Produktdesigner mit einer Liebe für Schmuck. Hinter JR stehe ich persönlich.','I’m Josua, a motion and product designer with a love for jewellery. I’m the person behind JR.']}/></p>
-  <p class="story"><Copy pair={['Bei einem Siegelring interessiert mich zuerst das Zeichen. Wer trägt es? Welche Geschichte erzählt es? Erst dann entscheide ich, wie tief ich es in die Oberfläche schneide und wie das Licht über die Gravur wandert.','When I work on a signet ring, I start with the symbol. Who wears it? What story does it tell? Only then do I decide how deeply to cut into the surface and how the light should travel across the engraving.']}/></p>
-  <div class="more"><a href="/vorschau/philosophy/">Philosophy ↗</a><a href="/vorschau/projekte/siegelring/"><Copy pair={['Siegelring','Signet ring']}/> ↗</a><a href="#contact">Contact ↓</a></div>
+  <p class="intro"><Copy pair={['Ich verbinde 3D Motion, Product Design und Schmuckdesign zu visuellen Konzepten mit Charakter, Präzision und Tiefe','I combine 3D motion, product design and jewellery design to create visual concepts with character, precision and depth.']}/></p>
+  <div class="more"><a href="/vorschau/philosophy/">Philosophy ↗</a><a href="/vorschau/archive/">Archive ↗</a><a href="#contact">Contact ↓</a></div>
  </div>
 </section>
 <section id="contact">
@@ -25,11 +24,13 @@ const cards=roles.map(role=>'data:text/vcard;charset=utf-8,'+encodeURIComponent(
   <p>Josua Rahn<br/><Copy pair={roles}/></p>
   {email&&<a href={'mailto:'+email}>{email} ↗</a>}
   <a href={site}>josuarahn.com ↗</a>
+  <a href="https://www.instagram.com/josuarahn">Instagram ↗</a>
   <div class="actions">
    <a id="vcf" download="Josua-Rahn.vcf" href={cards[0]} data-english={cards[1]}><Copy pair={['Kontakt speichern','Save contact']}/> ↓</a>
    <button id="copySite" data-link={site}><Copy pair={['Link kopieren','Copy link']}/></button>
   </div>
   <span role="status" id="feedback"></span>
+  <p><Copy pair={['Danke für den Besuch. Bis bald.','Thanks for visiting. See you soon.']}/></p>
  </div>
  <div class="holder">
   <button class="flip" aria-pressed="false" aria-labelledby="turn">
