@@ -1,26 +1,163 @@
 ---
-import {collection,projectUrl} from '../data/portfolio'
-
+import {archive,collection,projectUrl} from '../data/portfolio'
 import Copy from './Copy.astro'
+const num=(n:number)=>String(n).padStart(2,'0')
 ---
-<section id="collection">
- <div class="bar row"><small>01 / Collection</small>
-  <div class="row">{collection.map((p,i)=><button aria-pressed={i===0?'true':'false'} aria-controls={'entry-'+i}>{String(i+1).padStart(2,'0')} &nbsp; <Copy pair={p.title}/></button>)}</div>
+<section id="collection" aria-labelledby="collection-title">
+ <div class="exhibit">
+  <div class="row heading-line">
+   <h2 id="collection-title">Collection</h2>
+   <div class="row arrows">
+    <span class="counter"><span id="position">01</span> / {num(collection.length)}</span>
+    <button id="previous" aria-controls="reel"><span class="sr"><Copy pair={['Vorheriges Projekt','Previous project']}/></span>←</button>
+    <button id="following" aria-controls="reel"><span class="sr"><Copy pair={['Nächstes Projekt','Next project']}/></span>→</button>
+   </div>
+  </div>
+  <div class="viewport" id="reel">
+   <div class="strip">
+    {collection.map(p=><a class="entry" id={'work-'+p.slug} href={projectUrl(p.slug)}>
+     <div class="still"><img src={p.poster} alt="" loading="lazy" decoding="async"/></div>
+     <div class="row title-row"><h3><Copy pair={p.title}/></h3><span aria-hidden="true">↗</span></div>
+     <p>{p.categories.join(' · ')}</p>
+    </a>)}
+   </div>
+  </div>
+  <div class="index">
+   {collection.map((p,i)=><button aria-controls={'work-'+p.slug} aria-pressed={i===0?'true':'false'}><small>{num(i+1)}</small><Copy pair={p.title}/></button>)}
+  </div>
+  <a class="row browse" href="/vorschau/archive/"><span><Copy pair={['Alle Projekte im Archiv','Browse all projects']}/> ({archive.length})</span><span>→</span></a>
  </div>
- {collection.map((p,i)=><article hidden={i!==0} id={'entry-'+i}>
-  <a class="project" href={projectUrl(p.slug)}>
-   <div><small>{p.service}</small><h2><Copy pair={p.title}/></h2>
-    <p><Copy pair={p.media}/> · <Copy pair={['Projekt öffnen','View project']}/> ↗</p></div>
-   <div class="project-media" style={'view-transition-name:jr-'+p.slug}><img src={p.poster} alt="" loading="lazy"/></div>
-  </a>
- </article>)}
- <a class="all-work row" href="/vorschau/archive/"><Copy pair={['Alle Projekte im Archiv','Browse all projects']}/><span>→</span></a>
 </section>
+<style>
+ #collection{padding:0;--space:clamp(16px,2vw,52px)}
+ .exhibit{padding:1.75svh var(--pad) 1svh;background:var(--surface);display:flex;flex-direction:column;justify-content:center;gap:1.65svh}
+ .heading-line{align-items:baseline}
+ #collection h2{font-size:clamp(40px,min(7.5vw,10svh),136px)}
+ .arrows{gap:.65em;align-items:center}
+ .counter{font-variant-numeric:tabular-nums;margin-right:1em}
+ .arrows button{font-size:1.75em;width:44px;height:44px}
+ .arrows button[aria-disabled=true]{opacity:.3;cursor:default;text-decoration:none}
+ .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .viewport{overflow-x:auto;margin-inline:calc(-1 * var(--pad));scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none}
+ .strip{display:flex;width:max-content;gap:var(--space);padding-inline:var(--pad)}
+ .entry{width:min(68vw,84svh);display:block;text-decoration:none;scroll-snap-align:start}
+ .entry:focus-visible{outline-offset:-3px}
+ .strip::after{content:'';flex:none;width:max(0px,calc(92vw - min(68vw,84svh) - var(--space)))}
+ .still{aspect-ratio:16/9;overflow:hidden;background:color-mix(in srgb,var(--type) 6%,var(--surface));border:1px solid color-mix(in srgb,var(--type) 15%,transparent)}
+ .still img{display:block;width:100%;height:100%;object-fit:cover}
+ .title-row{margin:.85em 0 .4em;align-items:baseline}
+ .title-row h3{font-size:clamp(28px,min(3.9vw,5.1svh),72px)}
+ .title-row>span{font-size:1.5em}
+ .entry:hover h3{text-decoration:underline;text-underline-offset:.1em;text-decoration-thickness:1px}
+ .entry p{font-size:.92em;opacity:.8}
+ .index{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5vw}
+ .index button{display:flex;text-align:left;gap:.85em;align-items:baseline;line-height:1.35;padding:1em 0;opacity:.65;border-top:1px solid}
+ .index button[aria-pressed=true]{opacity:1;box-shadow:inset 0 2px}
+ .browse{border-top:1px solid;padding-block:.85em}
+ .browse>span:last-child{font-size:1.35em}
+ #collection.guided{height:calc(100svh - 68px + var(--travel))}
+ .guided .exhibit{position:sticky;top:68px;height:calc(100svh - 68px)}
+ .guided .viewport{overflow:clip;scroll-snap-type:none}
+ .guided .strip{will-change:transform}
+ @media(prefers-reduced-motion:no-preference){
+  :global(html[data-motion=full]) .entry img{transition:transform .65s var(--settle)}
+  :global(html[data-motion=full]) .entry:hover img{transform:scale(1.035)}
+ }
+ @media(min-width:901px) and (max-height:785px){
+  .index button,.browse{padding-block:.55em}
+  .exhibit{gap:1.1svh}
+  .title-row{margin:.5em 0 .25em}
+ }
+ @media(max-width:900px),(max-height:680px){
+  .entry{width:82vw}
+  .strip::after{width:calc(10vw - var(--space))}
+  .index{grid-template-columns:1fr 1fr;gap:0 4vw}
+  .index button{font-size:13px;gap:.5em}
+  .arrows{gap:0}
+  .counter{display:none}
+  .exhibit{padding-block:5vw;gap:4vw}
+  .entry p{font-size:12px}
+  .heading-line{align-items:center}
+ }
+</style>
 <script>
- const buttons=document.querySelectorAll<HTMLButtonElement>('#collection button')
- buttons.forEach(button=>button.onclick=()=>buttons.forEach(item=>{
-   const selected=item===button
-   item.setAttribute('aria-pressed',String(selected))
-   document.getElementById(item.getAttribute('aria-controls')!)!.hidden=!selected
- }))
+ const area=document.querySelector<HTMLElement>('#collection')!
+ const exhibit=area.querySelector<HTMLElement>('.exhibit')!
+ const viewport=area.querySelector<HTMLElement>('.viewport')!
+ const strip=area.querySelector<HTMLElement>('.strip')!
+ const entries=[...area.querySelectorAll<HTMLAnchorElement>('.entry')]
+ const buttons=[...area.querySelectorAll<HTMLButtonElement>('.index button')]
+ const previous=area.querySelector<HTMLButtonElement>('#previous')!
+ const following=area.querySelector<HTMLButtonElement>('#following')!
+ const count=area.querySelector('#position')!
+ const desktop=matchMedia('(min-width:901px) and (min-height:681px) and (pointer:fine) and (prefers-reduced-motion:no-preference)')
+ const last=entries.length-1
+ let guided=false,step=0,travel=0,active=-1,frame=0
+ function mark(i:number){
+  if(active===i)return
+  active=i
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  previous.setAttribute('aria-disabled',String(i===0))
+  following.setAttribute('aria-disabled',String(i===last))
+  count.textContent=String(i+1).padStart(2,'0')
+ }
+ function sync(){
+  frame=0
+  if(!step)return
+  const distance=guided?Math.max(0,Math.min(travel,68-area.getBoundingClientRect().top)):viewport.scrollLeft
+  const progress=guided?distance/travel*last:distance/step
+  if(guided)strip.style.transform='translate3d('+(-step*progress)+'px,0,0)'
+  mark(Math.min(last,Math.max(0,Math.round(progress))))
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(sync)}
+ function measure(){
+  const allowed=desktop.matches&&document.documentElement.dataset.motion!=='reduce'&&last>0
+  area.classList.remove('guided')
+  strip.style.transform=''
+  guided=allowed&&exhibit.offsetHeight<=innerHeight-68
+  step=last?entries[1].offsetLeft-entries[0].offsetLeft:0
+  travel=Math.round(innerHeight*.76*last)
+  area.style.setProperty('--travel',travel+'px')
+  if(guided)viewport.scrollLeft=0
+  area.classList.toggle('guided',guided)
+  sync()
+ }
+ function go(i:number,instant=false){
+  if(i<0||i>last)return
+  const behavior=instant||document.documentElement.dataset.motion==='reduce'?'instant':'smooth'
+  if(guided)window.scrollTo({top:scrollY+area.getBoundingClientRect().top-68+travel*i/last,behavior})
+  else viewport.scrollTo({left:step*i,behavior})
+ }
+ previous.onclick=()=>go(active-1)
+ following.onclick=()=>go(active+1)
+ buttons.forEach((b,i)=>b.onclick=()=>go(i))
+ entries.forEach((el,i)=>el.onfocus=()=>{if(el.matches(':focus-visible'))go(i,true)})
+ area.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+  e.preventDefault()
+  const i=Math.max(0,Math.min(last,e.key==='Home'?0:e.key==='End'?last:active+(e.key==='ArrowRight'?1:-1)))
+  if(entries.includes(e.target as HTMLAnchorElement))entries[i].focus({preventScroll:true})
+  else{
+   if(buttons.includes(e.target as HTMLButtonElement))buttons[i].focus({preventScroll:true})
+   go(i,true)
+  }
+ }
+ window.addEventListener('scroll',schedule,{passive:true})
+ viewport.addEventListener('scroll',schedule,{passive:true})
+ window.addEventListener('resize',measure)
+ desktop.addEventListener('change',measure)
+ document.addEventListener('jr-motion',measure)
+ document.addEventListener('jr-language',measure)
+ window.addEventListener('pageshow',measure)
+ const initialHash=location.hash
+ const target=document.getElementById(initialHash.slice(1))
+ const navigation=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined
+ const restoreAnchor=()=>{
+  if(target&&location.hash===initialHash&&navigation?.type!=='back_forward'&&
+     (area.compareDocumentPosition(target)&Node.DOCUMENT_POSITION_FOLLOWING)){
+   target.scrollIntoView({block:'start',behavior:'instant'})
+  }
+ }
+ measure()
+ document.fonts.ready.then(()=>{measure();restoreAnchor()})
 </script>
