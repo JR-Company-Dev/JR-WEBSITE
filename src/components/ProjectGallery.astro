@@ -64,6 +64,17 @@ const {name,images}=Astro.props
     e.preventDefault();open(a,i)
    }
   })
+  const cover=document.querySelector<HTMLAnchorElement>('[data-cover]')
+  if(cover){
+   const index=frames.findIndex(frame=>frame.dataset.src===cover.getAttribute('href'))
+   if(index>=0){
+    cover.setAttribute('aria-haspopup','dialog')
+    cover.onclick=e=>{
+     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return
+     e.preventDefault();open(cover,index)
+    }
+   }
+  }
   const start=document.querySelector<HTMLButtonElement>('#showGallery')!
   start.onclick=()=>open(start,0)
   frames.forEach((f,i)=>f.onclick=()=>select(i))

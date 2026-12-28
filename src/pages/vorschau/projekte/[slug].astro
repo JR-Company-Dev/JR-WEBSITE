@@ -39,7 +39,7 @@ const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drownin
      </button>
     </div>
     <div class="row caption"><span><Copy pair={['Beim Start wird der Vimeo-Player geladen.','Starting the film loads the Vimeo player.']}/></span><a href={item.vimeo} target="_blank" rel="noopener">Vimeo ↗</a></div>
-   </div>:charms?<a data-photo href={item.poster}><img style={shared} class="primary" src={item.poster} alt={item.name}/></a>:null}
+   </div>:grimani?<a data-cover href={item.poster}><img style={shared} class="primary" src={item.poster} alt={item.name} fetchpriority="high"/></a>:charms?<a data-photo href={item.poster}><img style={shared} class="primary" src={item.poster} alt={item.name}/></a>:null}
    {(porcelain||drowning)&&<div class="opening">
     {item.images.slice(0,2).map((src:string,i:number)=><a data-photo href={src}><img style={i===0?shared:undefined} src={src} alt={item.name+' · 0'+(i+1)}/></a>)}
    </div>}
