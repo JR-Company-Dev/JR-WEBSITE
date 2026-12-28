@@ -1,0 +1,120 @@
+---
+import Copy from './Copy.astro'
+const {name,images}=Astro.props
+---
+<dialog id="gallery" aria-labelledby="galleryTitle">
+ <div class="topline">
+  <span id="galleryTitle">{name}</span>
+  <a id="originalFile" target="_blank" rel="noopener"><Copy pair={['Original öffnen','Open original']}/> ↗</a>
+  <button type="button" id="dismiss" autofocus><Copy pair={['Schließen','Close']}/> ×</button>
+ </div>
+ <div class="photo">
+  <div class="canvas"></div>
+  <div class="loadNote" role="status"><Copy pair={['Bild lädt …','Loading image…']}/></div>
+  <div class="loadError" role="alert" hidden><Copy pair={['Bild nicht verfügbar','Image unavailable']}/> · <button id="retry"><Copy pair={['Erneut laden','Retry']}/></button></div>
+ </div>
+ <div class="navigation">
+  <button id="backImage">← <span><Copy pair={['Zurück','Previous']}/></span></button>
+  <output aria-live="polite"></output>
+  <button id="nextImage"><span><Copy pair={['Weiter','Next']}/></span> →</button>
+ </div>
+ <div class="frames">
+  {images.map((src:string,i:number)=><button type="button" data-src={src} aria-label={name+' · '+(i+1)} tabindex="-1">{String(i+1).padStart(2,'0')}</button>)}
+ </div>
+</dialog>
+<script>
+ const modal=document.querySelector<HTMLDialogElement>('#gallery')
+ if(modal){
+  const frames=[...modal.querySelectorAll<HTMLButtonElement>('.frames button')]
+  const rail=modal.querySelector<HTMLElement>('.frames')!
+  const original=modal.querySelector<HTMLAnchorElement>('#originalFile')!
+  const canvas=modal.querySelector<HTMLElement>('.canvas')!
+  const busy=modal.querySelector<HTMLElement>('.loadNote')!
+  const failed=modal.querySelector<HTMLElement>('.loadError')!
+  const count=modal.querySelector('output')!
+  const num=(n:number)=>String(n).padStart(2,'0')
+  let index=0,opener:HTMLElement|null=null
+  function select(n:number){
+   index=(n+frames.length)%frames.length
+   const frame=frames[index]
+   frames.forEach((f,i)=>{
+    f.tabIndex=i===index?0:-1
+    f.setAttribute('aria-pressed',String(i===index))
+   })
+   const offset=frame.getBoundingClientRect().left-rail.getBoundingClientRect().left
+   rail.scrollLeft+=offset+(frame.offsetWidth-rail.clientWidth)/2
+   count.textContent=num(index+1)+' / '+num(frames.length)
+   original.href=frame.dataset.src!
+   busy.hidden=false;failed.hidden=true
+   const img=new Image()
+   img.alt=frame.getAttribute('aria-label')!
+   img.onload=()=>{if(canvas.contains(img)){busy.hidden=true;img.hidden=false}}
+   img.onerror=()=>{if(canvas.contains(img)){busy.hidden=true;failed.hidden=false}}
+   img.hidden=true
+   canvas.replaceChildren(img)
+   img.src=original.href
+  }
+  function open(el:HTMLElement,i:number){
+   opener=el;modal!.showModal();select(i)
+  }
+  document.querySelectorAll<HTMLAnchorElement>('.migrated [data-photo]').forEach((a,i)=>{
+   a.setAttribute('aria-haspopup','dialog')
+   a.onclick=e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return
+    e.preventDefault();open(a,i)
+   }
+  })
+  const start=document.querySelector<HTMLButtonElement>('#showGallery')!
+  start.onclick=()=>open(start,0)
+  frames.forEach((f,i)=>f.onclick=()=>select(i))
+  modal.querySelector<HTMLButtonElement>('#dismiss')!.onclick=()=>modal.close()
+  modal.querySelector<HTMLButtonElement>('#backImage')!.onclick=()=>select(index-1)
+  modal.querySelector<HTMLButtonElement>('#nextImage')!.onclick=()=>select(index+1)
+  modal.querySelector<HTMLButtonElement>('#retry')!.onclick=()=>select(index)
+  modal.onkeydown=e=>{
+   if(e.altKey||e.metaKey||e.ctrlKey)return
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return
+   e.preventDefault()
+   select(e.key==='Home'?0:e.key==='End'?frames.length-1:index+(e.key==='ArrowRight'?1:-1))
+   if(rail.contains(document.activeElement))frames[index].focus({preventScroll:true})
+  }
+  let touch:Touch|undefined
+  canvas.ontouchstart=e=>{touch=e.touches.length===1?e.touches[0]:undefined}
+  canvas.ontouchcancel=()=>{touch=undefined}
+  canvas.ontouchend=e=>{
+   if(!touch||e.touches.length||(window.visualViewport?.scale??1)>1)return
+   const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY
+   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)select(index+(dx<0?1:-1))
+   touch=undefined
+  }
+  modal.onclose=()=>{canvas.replaceChildren();opener?.focus({preventScroll:true})}
+ }
+</script>
+<style>
+ :global(html:has(#gallery[open])){overflow:hidden}
+ #gallery{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100dvh;max-height:none;max-width:none;padding:0 var(--pad) max(10px,env(safe-area-inset-bottom));margin:0;border:0;background:var(--surface);color:var(--type)}
+ #gallery[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto}
+ #gallery::backdrop{background:var(--surface)}
+ .topline,.navigation{display:flex;align-items:center;gap:2em}
+ .topline{padding-top:env(safe-area-inset-top);border-bottom:1px solid}
+ #galleryTitle{margin-right:auto;line-height:1;font:clamp(22px,2.4vw,48px)/1.1 var(--display);letter-spacing:-.04em}
+ .topline a,.topline button,.navigation button{padding-block:1em;min-height:44px;white-space:nowrap}
+ .navigation{justify-content:space-between;border-top:1px solid}
+ .navigation button{min-width:5em;text-align:left}
+ .navigation button:last-child{text-align:right}
+ .navigation output,.frames{font-variant-numeric:tabular-nums}
+ .photo{position:relative;min-height:0}
+ .canvas{position:absolute;inset:1.75vh 0;touch-action:pan-y pinch-zoom}
+ .canvas :global(img){width:100%;height:100%;object-fit:contain}
+ .loadNote,.loadError{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+ .loadError button{text-decoration:underline;pointer-events:auto}
+ .frames{display:flex;justify-content:safe center;overflow-x:auto;gap:4px;padding-block:6px;min-width:0}
+ .frames button{flex:none;width:44px;height:44px;border:1px solid color-mix(in srgb,var(--type) 22%,transparent)}
+ .frames [aria-pressed=true]{color:var(--surface);background:var(--type)}
+ @media(max-width:680px){
+  .topline{display:grid;grid-template-columns:1fr auto;gap:0;font-size:13px}
+  #galleryTitle{grid-column:1/-1;padding-top:12px}
+  .navigation{gap:4px}
+ }
+ @media(max-height:500px){.frames{display:none}.topline button,.topline a,.navigation button{padding-block:5px}}
+</style>

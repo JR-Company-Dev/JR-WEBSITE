@@ -1,4 +1,5 @@
 ---
+import ProjectGallery from '../../../components/ProjectGallery.astro'
 import Preview from '../../../layouts/Preview.astro'
 import {archive,samples,projectUrl,pillars} from '../../../data/portfolio'
 import Copy from '../../../components/Copy.astro'
@@ -20,11 +21,12 @@ const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drownin
 <Preview title={item.title}>
  <article class="work frame">
   <div class="row rule"><a href="/vorschau/archive/">← Archive</a><small>{String(i+1).padStart(2,'0')} / {String(total).padStart(2,'0')}</small></div>
-  {imported?<div class="migrated">
+  {imported?<div class:list={["migrated",{charms,grimani,monimos,porcelain,drowning}]}>
    <div class="mast">
     <h1>{item.name}</h1>
     <div><small><Copy pair={item.service==='Fotografie'?['Persönliche Fotografie','Personal photography']:[item.categories.join(' · '),item.categories.join(' · ')]}/></small>
      <p><Copy pair={item.media}/></p>
+     {item.images.length>0&&<button id="showGallery" aria-haspopup="dialog"><Copy pair={['Galerie öffnen','Open gallery']}/> ({item.images.length}) ↗</button>}
     </div>
    </div>
    {item.vimeo?<div>
@@ -35,9 +37,9 @@ const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drownin
      </button>
     </div>
     <div class="row caption"><span><Copy pair={['Beim Start wird der Vimeo-Player geladen.','Starting the film loads the Vimeo player.']}/></span><a href={item.vimeo} target="_blank" rel="noopener">Vimeo ↗</a></div>
-   </div>:charms?<img class="primary" src={item.poster} alt={item.name}/>:null}
+   </div>:charms?<a data-photo href={item.poster}><img class="primary" src={item.poster} alt={item.name}/></a>:null}
    {(porcelain||drowning)&&<div class="opening">
-    {item.images.slice(0,2).map((src:string,i:number)=><a href={src} target="_blank" rel="noopener"><img src={src} alt={item.name+' · 0'+(i+1)}/></a>)}
+    {item.images.slice(0,2).map((src:string,i:number)=><a data-photo href={src}><img src={src} alt={item.name+' · 0'+(i+1)}/></a>)}
    </div>}
    <div class="copygrid">
     <div class="themes">
@@ -48,12 +50,13 @@ const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drownin
      {item.body.map((line:string,j:number)=><Fragment>
       {headings.includes(j)?<h2><Copy pair={[line,item.bodyEN[j]]}/></h2>:<p class:list={{bullet:line.startsWith('-')}}><Copy pair={[line,item.bodyEN[j]]}/></p>}
       {groups[j]&&<div class="plates">
-       {item.images.slice(...groups[j]).map((src:string,k:number)=><a href={src} target="_blank" rel="noopener"><img loading="lazy" decoding="async" src={src} alt={item.name+' · '+String(groups[j][0]+k+1).padStart(2,'0')}/></a>)}
+       {item.images.slice(...groups[j]).map((src:string,k:number)=><a data-photo href={src}><img loading="lazy" decoding="async" src={src} alt={item.name+' · '+String(groups[j][0]+k+1).padStart(2,'0')}/></a>)}
       </div>}
      </Fragment>)}
     </div>
    </div>
    {!item.poster&&<div class="row rule"><Copy pair={['Bilder folgen','Images to come']}/><a href={item.source} rel="noopener" target="_blank"><Copy pair={['Fotos auf der bisherigen Website','Photos on the original website']}/> ↗</a></div>}
+   {item.images.length>0&&<ProjectGallery name={item.name} images={item.images}/>}
   </div>:<Fragment>
    <div class="spread">
     <div><small>{item.service}</small><h1><Copy pair={item.title}/></h1><p><Copy pair={item.media}/></p>
@@ -82,6 +85,10 @@ const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drownin
  }
 </script>
 <style>
+ #showGallery{margin-top:1em;padding-block:.65em;border-bottom:1px solid}
+ [data-photo]{display:block;cursor:zoom-in;position:relative;min-width:0}
+ [data-photo]::after{content:'⤢';position:absolute;bottom:10px;right:10px;font:22px/1 Arial;background:var(--surface);padding:7px;opacity:0}
+ [data-photo]:is(:focus-visible,:hover)::after{opacity:1}
  .mast,.copygrid{display:grid;grid-template-columns:62% 34%;justify-content:space-between;align-items:end;padding-block:4vw}
  .mast h1{font-size:clamp(58px,8.5vw,166px);line-height:.96;overflow-wrap:anywhere}
  .mast p{margin-top:1em;font-size:clamp(18px,1.65vw,32px)}
@@ -105,6 +112,17 @@ const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drownin
  .plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vw;margin:2.5em 0}
  .plates a:first-child:nth-last-child(odd){grid-column:1/-1}
  .plates img{width:100%;height:auto;max-height:80vh;display:block;object-fit:contain}
+ @media(min-width:761px){
+  .drowning .opening{max-width:min(100%,104vh);margin:auto;gap:2vw}
+  .drowning .original p:nth-last-of-type(-n+3){font:clamp(50px,9vw,180px)/.85 var(--display);letter-spacing:-.05em;margin:0}
+  .porcelain .plates,.monimos .plates{gap:1.5vw}
+  .porcelain .original p{font:clamp(26px,3vw,60px)/1.1 var(--display);letter-spacing:-.025em;max-width:29ch}
+  .grimani .plates:has(a:nth-child(8)){grid-template-columns:repeat(4,1fr)}
+  .grimani .plates:has(a:nth-child(8)) img{aspect-ratio:3/4}
+  .charms .plates,.grimani .plates:has(a:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .charms .plates a:first-child,.grimani .plates:has(a:nth-child(3):last-child) a:first-child{grid-column:1/3;grid-row:1/3;align-self:center}
+  .monimos .original p.bullet{padding-block:.25em}
+ }
  @media(max-width:760px){
   .mast,.copygrid{grid-template-columns:100%;gap:2em;padding-block:10vw}
   .mast h1{font-size:12vw}
