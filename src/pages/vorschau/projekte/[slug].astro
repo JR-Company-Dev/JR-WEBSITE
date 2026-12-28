@@ -12,8 +12,10 @@ const imported='body' in item
 const grimani=item.slug==='grimani-capsule-collection'
 const monimos=item.slug==='monimos'
 const charms=item.slug==='overgrown-objects'
+const porcelain=item.slug==='porcelain-and-pearls'
+const drowning=item.slug==='drowning-in-addiction'
 const headings=grimani?[3,4,6,8,10,11,14,16,18,20,22,24,26]:monimos?[0,1,7,11,15,16,20,25,29,35,44,45,50]:charms?[0,1,2]:[]
-const groups:Record<number,number[]>=grimani?{2:[0,1],10:[1,9],13:[9,13],15:[13,16],17:[16,19],19:[19,22],21:[22,25],23:[25,28],25:[28,31],27:[31,34]}:charms?{0:[1,4],1:[4,7],2:[7,10]}:monimos?{14:[0,1],43:[1,2],56:[2,5]}:{}
+const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drowning?{0:[2,6],1:[6,8],4:[8,9]}:grimani?{2:[0,1],10:[1,9],13:[9,13],15:[13,16],17:[16,19],19:[19,22],21:[22,25],23:[25,28],25:[28,31],27:[31,34]}:charms?{0:[1,4],1:[4,7],2:[7,10]}:monimos?{14:[0,1],43:[1,2],56:[2,5]}:{}
 ---
 <Preview title={item.title}>
  <article class="work frame">
@@ -22,7 +24,7 @@ const groups:Record<number,number[]>=grimani?{2:[0,1],10:[1,9],13:[9,13],15:[13,
    <div class="mast">
     <h1>{item.name}</h1>
     <div><small><Copy pair={item.service==='Fotografie'?['Persönliche Fotografie','Personal photography']:[item.categories.join(' · '),item.categories.join(' · ')]}/></small>
-     <p>{item.subtitle}</p>
+     <p><Copy pair={item.media}/></p>
     </div>
    </div>
    {item.vimeo?<div>
@@ -34,14 +36,17 @@ const groups:Record<number,number[]>=grimani?{2:[0,1],10:[1,9],13:[9,13],15:[13,
     </div>
     <div class="row caption"><span><Copy pair={['Beim Start wird der Vimeo-Player geladen.','Starting the film loads the Vimeo player.']}/></span><a href={item.vimeo} target="_blank" rel="noopener">Vimeo ↗</a></div>
    </div>:charms?<img class="primary" src={item.poster} alt={item.name}/>:null}
+   {(porcelain||drowning)&&<div class="opening">
+    {item.images.slice(0,2).map((src:string,i:number)=><a href={src} target="_blank" rel="noopener"><img src={src} alt={item.name+' · 0'+(i+1)}/></a>)}
+   </div>}
    <div class="copygrid">
     <div class="themes">
-     <small><Copy pair={['Originaltext · DE','Original text · DE']}/></small>
+     <small><Copy pair={['Projekt · DE','Project · EN']}/></small>
      {item.themes.map((n:number)=><a href={'/vorschau/philosophy/#'+['geschichte','kunst','kultur','symbolismus'][n]}><Copy pair={pillars[n].name}/> ↗</a>)}
     </div>
-    <div class="original" lang="de">
+    <div class="original">
      {item.body.map((line:string,j:number)=><Fragment>
-      {headings.includes(j)?<h2>{line}</h2>:<p class:list={{bullet:line.startsWith('-')}}>{line}</p>}
+      {headings.includes(j)?<h2><Copy pair={[line,item.bodyEN[j]]}/></h2>:<p class:list={{bullet:line.startsWith('-')}}><Copy pair={[line,item.bodyEN[j]]}/></p>}
       {groups[j]&&<div class="plates">
        {item.images.slice(...groups[j]).map((src:string,k:number)=><a href={src} target="_blank" rel="noopener"><img loading="lazy" decoding="async" src={src} alt={item.name+' · '+String(groups[j][0]+k+1).padStart(2,'0')}/></a>)}
       </div>}
@@ -94,6 +99,9 @@ const groups:Record<number,number[]>=grimani?{2:[0,1],10:[1,9],13:[9,13],15:[13,
  .original p.bullet{margin-bottom:.15em}
  .original h2{margin:1em 0 .45em;font-size:clamp(34px,4.2vw,90px);overflow-wrap:anywhere}
  .original h2:first-child{margin-top:0}
+ .opening{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vw}
+ .opening img{width:100%;height:auto;display:block}
+ @media(max-width:640px){.opening{grid-template-columns:1fr;gap:12px}}
  .plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vw;margin:2.5em 0}
  .plates a:first-child:nth-last-child(odd){grid-column:1/-1}
  .plates img{width:100%;height:auto;max-height:80vh;display:block;object-fit:contain}

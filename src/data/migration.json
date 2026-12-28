@@ -18,7 +18,11 @@
     "images": [],
     "body": [
       "Das ist meine selbst entworfene und animierte 3D-Schmuckkollektion “Angels and Ornaments”. Ich möchte den Kontrast zwischen den schweren Schmuckstücken und den fein gearbeiteten Ornamenten darauf hervorheben. Die Stücke sind auf Marmorstatuen in einer dunklen Kathedrale präsentiert, um ein sehr dunkles, aber episches Gefühl zu erzeugen."
-    ]
+    ],
+    "bodyEN": [
+      "I designed and animated this 3D jewellery collection, “Angels and Ornaments”, to highlight the contrast between the weight of the pieces and the delicate ornaments worked into their surfaces. I presented the pieces on marble statues in a dark cathedral to give the scene a brooding, epic feel."
+    ],
+    "subtitleEN": "Jewelry Collection"
   },
   {
     "slug": "honey-wings",
@@ -39,7 +43,11 @@
     "images": [],
     "body": [
       "Das ist meine selbst entworfene und animierte 3D-Schmuckkollektion “Honey Wings”. Mit dieser Kollektion zeige ich die Schönheit von Bienen und Honigwaben in gelbgoldenem Schmuck in einem schönen, schaufensterinspirierten Setting."
-    ]
+    ],
+    "bodyEN": [
+      "I designed and animated this 3D jewellery collection, “Honey Wings”. It celebrates the beauty of bees and honeycomb in yellow gold, in a setting inspired by jewellery shop windows."
+    ],
+    "subtitleEN": "Jewelry Collection"
   },
   {
     "slug": "resurrection",
@@ -63,7 +71,14 @@
       "Da es kein allgemein anerkanntes Symbol speziell für die Auferstehung Jesu Christi gibt, dachte ich mir: Warum nicht selbst eines gestalten? Wir alle tragen Kreuze, doch sie symbolisieren etwas anderes.",
       "Für dieses Stück habe ich außerdem mit naturbezogenen Renderings experimentiert – mit neuen Texturen, Modellen und Techniken im Bereich Worldbuilding. Es war ein spannender und inspirierender Prozess, bei dem ich viele neue Features, Einstellungen, Add-ons und Plugins entdecken konnte.",
       "Das ist das Ergebnis. Ich hoffe, es gefällt dir – und dass du es vielleicht mit der Welt teilst."
-    ]
+    ],
+    "bodyEN": [
+      "For this single-piece collection, I designed a symbol of the Resurrection as a pendant and paired it with an Infinity Ball Chain.",
+      "There is no universally recognised symbol specifically for the resurrection of Jesus Christ, so I thought, why not design one myself? We all wear crosses, but they symbolise something different.",
+      "For this piece, I also experimented with nature-inspired renders, exploring new textures, models and worldbuilding techniques. It was an exciting and inspiring process that introduced me to a host of new features, settings, add-ons and plug-ins.",
+      "This is the result. I hope you like it and perhaps even share it with the world."
+    ],
+    "subtitleEN": "Jewelry Collection"
   },
   {
     "slug": "chayyim-einsofiyim",
@@ -85,7 +100,11 @@
     "images": [],
     "body": [
       "Das ist meine selbst entworfene und animierte 3D-Schmuckkollektion „Chayyim Einsofiyim“. Mit dieser Kollektion zeige ich die Unsterblichkeit von Schmuck durch Symboliken aus der christlichen Kunstgeschichte, eingebettet in ein Setting, das ein altertümliches Grab widerspiegelt."
-    ]
+    ],
+    "bodyEN": [
+      "I designed and animated this 3D jewellery collection, “Chayyim Einsofiyim”. I used symbols from the history of Christian art to express the immortality of jewellery, setting the pieces in a scene reminiscent of an ancient tomb."
+    ],
+    "subtitleEN": "Jewelry Collection"
   },
   {
     "slug": "thorn-drops",
@@ -106,7 +125,11 @@
     "images": [],
     "body": [
       "Das ist meine selbst entworfene und animierte 3D-Schmuckkollektion “Thorn Drops”. In dieser Kollektion verbinde ich die Kreuzigung Jesu mit Symboliken, die zur Selbstinterpretation anregen, präsentiert in einem Wüstensetting."
-    ]
+    ],
+    "bodyEN": [
+      "I designed and animated this 3D jewellery collection, “Thorn Drops”. Set in a desert landscape, the collection combines the crucifixion of Jesus with symbols that invite you to find your own interpretation."
+    ],
+    "subtitleEN": "Jewelry Collection"
   },
   {
     "slug": "overgrown-objects",
@@ -139,7 +162,13 @@
       "FLOWER CHARM",
       "OVERGROWN CROSS CHARM",
       "CHI RHO CHARM"
-    ]
+    ],
+    "bodyEN": [
+      "FLOWER CHARM",
+      "OVERGROWN CROSS CHARM",
+      "CHI RHO CHARM"
+    ],
+    "subtitleEN": "Charm Collection"
   },
   {
     "slug": "grimani-capsule-collection",
@@ -223,7 +252,38 @@
       "Lungo Fiammingo Ring oder auch Flämmischer Lang Ring ist die Zusammenführung von den Edelsteinen und Perlen der Verzierungen in einem Schmuckstück.",
       "Quattro Pietre Ring",
       "Der „Quattro Pietre Ring“ oder auch „Vier Steine Ring“ ist ein schöner Pinky Ring. Hier spiegeln sich nicht nur die Steine der Verzierungen wieder, sondern auch die Symmetrie die sich durch die ganze Kollektion zieht."
-    ]
+    ],
+    "bodyEN": [
+      "Manuscript illumination and metalwork from Italy and Flanders come together",
+      "Most of the marginal decorations in manuscripts from the second half of the 15th century and the first half of the 16th were created by illuminators who had trained in Italian goldsmiths’ workshops. Their work clearly draws on the principles of goldsmithing, an art of great precision. The way the decoration accentuates the scribe’s flourishes seems to follow a logic of its own. Even within a larger composition, a medallion or clasp recalls the significance it once held as an individual object.",
+      "Flemish illuminators created these decorations especially for Cardinal Domenico Grimani. They appear throughout the collection, sometimes in full and sometimes as subtle references.",
+      "BIOPIC",
+      "Cardinal Domenico Grimani",
+      "Domenico Grimani was a Venetian cardinal. He was born in Venice, Italy, on 2 May 1461 and died on 27 August 1523. He came from an influential family and had a remarkable career in the Church.",
+      "Career",
+      "Grimani began his ecclesiastical career as a cleric in Venice and rose quickly through the ranks. In 1498 he was appointed Bishop of Concordia. His exceptional abilities and loyalty to the Church led Pope Alexander VI to make him a cardinal in 1499. As a cardinal, Grimani held various positions and took part in several conclaves.",
+      "Art & Culture",
+      "Cardinal Grimani was particularly well known for his patronage of the arts and culture. He assembled a significant collection of paintings and ancient statues. This collection formed the basis of the Grimani Museum in Venice, later named after him.",
+      "Sketches",
+      "Developing the idea",
+      "Gold manuscript illuminations in different shapes and colours, used to ornament jewellery.",
+      "I brought them back to the purpose they were originally intended for.",
+      "Croce di fiori sacri",
+      "Croce di fiori sacri, or “Holy Flower Cross”, combines a Catholic-style cross with a flower from one of Cardinal Grimani’s manuscript illuminations. A halo completes the cross and gives the composition greater fullness.",
+      "Croce Fiamminga",
+      "The Croce Fiamminga, or “Flemish Cross”, carries the full range of coloured stone embellishments, bringing together Flemish manuscript illumination and Italian goldsmithing.",
+      "Infinity Ball Chain",
+      "The modern design of the Infinity Ball Chain provides a striking contrast to the Renaissance crosses.",
+      "Tre Croci Bracelett",
+      "The Tre Croci Bracelett, or “Three Cross Bracelet”, features three gently curved crosses for a comfortable fit and a box clasp. Here, too, the Infinity Ball Chain links the elements together.",
+      "Fiore Ring",
+      "The Fiore Ring, or “Flower Ring”, is the counterpart to the Croce di fiori sacri. The flower on the signet ring brings the look together.",
+      "Lungo Fiammingo Ring",
+      "The Lungo Fiammingo Ring, or “Long Flemish Ring”, brings the gemstones and pearls from the decorations together in a single piece of jewellery.",
+      "Quattro Pietre Ring",
+      "The Quattro Pietre Ring, or “Four Stone Ring”, is an elegant little-finger ring. It echoes both the stones in the original decorations and the symmetry that runs through the collection."
+    ],
+    "subtitleEN": "Traditional craftsmanship meets modern style"
   },
   {
     "slug": "monimos",
@@ -310,7 +370,70 @@
       "Konzept: Josua Rahn",
       "Design: Josua Rahn",
       "Animation: Josua Rahn"
-    ]
+    ],
+    "bodyEN": [
+      "MONIMOS?",
+      "What exactly is MONIMOS?",
+      "-Product and industrial design",
+      "-New products or redesigns",
+      "-A technical focus",
+      "-Licensing our designs",
+      "-No in-house manufacturing",
+      "Who is MONIMOS for?",
+      "-The luxury industry",
+      "-Buyers sourcing products for brands",
+      "-For example, Xerjoff (a brand I love)",
+      "What does MONIMOS mean?",
+      "-The Greek word “μόνιμος” (Monimos) means “lasting”, “stable” or “permanent”.",
+      "It describes something constant or enduring.",
+      "-For the brand, it stands for long-lasting products, enduring partnerships and the longevity of the brand itself.",
+      "BRANDING",
+      "Brand values",
+      "-Luxury",
+      "-Craftsmanship",
+      "-Innovation",
+      "Fonts",
+      "-Miller Banner",
+      "-For names and headings",
+      "-Mundial",
+      "-For sentences, body text and bullet points",
+      "Yellow",
+      "-An alternative to the usual black and white",
+      "-A contrast with other brands’ visual identities",
+      "-A colour that stands out",
+      "Guilloché",
+      "-From the French",
+      "-The term refers to an engraved decoration.",
+      "-A form of ornament",
+      "-A pattern of interwoven lines",
+      "-These patterns often appear on jewellery and works of art, as well as on securities, coins and stamps.",
+      "Why use it in my branding?",
+      "-Both artistic and technical",
+      "-The best of both worlds",
+      "-A natural fit for the luxury sector",
+      "-Something new for clients who keep seeing the same thing",
+      "Dull websites with identical branding",
+      "-A way to establish proportions and create a sense of space",
+      "-Varying the weight of the pattern draws the eye to a focal point.",
+      "Examples of guilloché patterns",
+      "PRODUCT",
+      "Problems with other spray heads",
+      "-Instability",
+      "-Leaks while travelling",
+      "-The spray head sometimes sticks when opened.",
+      "-The fragrance can evaporate more quickly.",
+      "THE SOLUTION",
+      "An innovative spray head attachment with a mechanism that keeps your favourite perfume from leaking out of the bottle or losing its fragrance over time.",
+      "The idea is as simple as it is clever.",
+      "When you twist the spray head shut, a screw mechanism moves a cylinder with a rubber seal into place, closing the opening through which the perfume is pumped.",
+      "The rubber seal keeps the liquid from leaking, whether the bottle is in your bag, backpack or suitcase.",
+      "Closing the spray head also prevents you from pressing it down by accident. Two cylinders line up on top of each other as you twist the head shut, blocking the movement that would otherwise activate the spray.",
+      "The spray head keeps both the liquid and its fragrance inside the bottle and prevents accidental sprays that could damage your belongings.",
+      "Concept by Josua Rahn",
+      "Design by Josua Rahn",
+      "Animation by Josua Rahn"
+    ],
+    "subtitleEN": "Engrave in the Future"
   },
   {
     "slug": "porcelain-and-pearls",
@@ -323,14 +446,30 @@
       1
     ],
     "vimeo": "",
-    "poster": "",
-    "images": [],
+    "poster": "https://josuarahn.com/wp-content/uploads/2024/09/IMG_1318-1536x862.jpg",
+    "images": [
+      "https://josuarahn.com/wp-content/uploads/2024/09/IMG_1318-1536x862.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/09/IMG_1312-1024x575.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/09/IMG_1347-1536x862.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/09/IMG_1332-1536x862.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/09/IMG_1316-1024x575.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/09/IMG_1301-1536x862.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/09/IMG_1291-1536x862.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/09/IMG_1327-scaled.jpg"
+    ],
     "body": [
       "Die Verbundenheit zwischen Porzellan und Schmuck ist näher als man manchmal denkt.",
       "Eleganz, Handwerkskunst und Natürlicher Ursprung.",
       "Alles was man braucht für ein Perfektes Produkt. ODER EINEN SHOT.",
       "Ein besseres Duo für ein Photoshooting gibt es garnicht."
-    ]
+    ],
+    "bodyEN": [
+      "Porcelain and jewellery have more in common than you might think.",
+      "Elegance, craftsmanship and natural origins.",
+      "Everything you need for a perfect product. OR A PERFECT SHOT.",
+      "I can’t think of a better pairing for a photo shoot."
+    ],
+    "subtitleEN": "Photo Project"
   },
   {
     "slug": "drowning-in-addiction",
@@ -344,14 +483,32 @@
       3
     ],
     "vimeo": "",
-    "poster": "",
-    "images": [],
+    "poster": "https://josuarahn.com/wp-content/uploads/2022/08/DSC_7362-1363x2048.jpg",
+    "images": [
+      "https://josuarahn.com/wp-content/uploads/2022/08/DSC_7362-1363x2048.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/02/DSC_7368-scaled-uai-900x1353.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/02/DSC_7364-1363x2048.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/02/DSC_7537-1363x2048.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/02/DSC_7546-scaled-uai-900x1353.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/02/DSC_7471-1363x2048.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/02/DSC_7463-1022x1536.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/02/DSC_7483-1363x2048.jpg",
+      "https://josuarahn.com/wp-content/uploads/2024/02/DSC_7552-1363x2048.jpg"
+    ],
     "body": [
       "In dieser Foto Serie sollte ich mich im 2. Semester in EXTREMEN ausdrücken in meiner Art und Weise.",
       "Schmuck ist ein Teil von mir und das in EXTREMEN auszudrücken war eine leichte Entscheidung.",
       "JEWELRY",
       "JEWELRY",
       "JEWELRY"
-    ]
+    ],
+    "bodyEN": [
+      "In my second semester, I was asked to express myself in EXTREMES through a photo series, in my own way.",
+      "Jewellery is part of who I am, so taking it to EXTREMES was an easy choice.",
+      "JEWELRY",
+      "JEWELRY",
+      "JEWELRY"
+    ],
+    "subtitleEN": "Photography project"
   }
 ]

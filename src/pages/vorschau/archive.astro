@@ -25,7 +25,7 @@ import Copy from '../../components/Copy.astro'
     <button data-layout="list" aria-pressed="false"><Copy pair={['Liste','List']}/></button></div>
   </div>
   <div id="works">
-   {archive.map(p=><a href={projectUrl(p.slug)} data-pillar={p.themes.join(',')} data-service={p.categories.join(',')} data-search={[...p.title,...p.media,...p.categories,...p.themes.flatMap(i=>pillars[i].name),...p.body].join(' ')}>
+   {archive.map(p=><a href={projectUrl(p.slug)} data-pillar={p.themes.join(',')} data-service={p.categories.join(',')} data-search={[...p.title,...p.media,...p.categories,p.service==='Fotografie'?'Photography':'',...p.themes.flatMap(i=>pillars[i].name),...p.body,...p.bodyEN].join(' ')}>
     <div class="visual"><div class="project-media" style={'view-transition-name:jr-'+p.slug}> {p.poster?<img src={p.poster} alt="" loading="lazy"/>:<div class="photo-pending"><Copy pair={['Fotografie · Bilder folgen','Photography · Images to come']}/></div>}</div></div>
     <h2><Copy pair={p.title}/></h2><span><Copy pair={p.service==='Fotografie'?['Persönliche Fotografie','Personal photography']:[p.service,p.service]}/></span><small>{p.vimeo?'Vimeo':''}</small><span aria-hidden="true">↗</span>
    </a>)}

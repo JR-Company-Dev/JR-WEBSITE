@@ -15,7 +15,7 @@ export const samples = [
 export const projects=records.map(record=>{
  const categories=record.disciplines.map(i=>services[i])
  if(!categories.length)categories.push('Fotografie')
- return {...record,title:[record.name,record.name],media:[record.subtitle,record.subtitle],categories,service:categories[0]}
+ return {...record,title:[record.name,record.name],media:[record.subtitle,record.subtitleEN],categories,service:categories[0]}
 })
 export const archive=projects
 export const collection = projects.filter(p=>p.featured)
