@@ -16,7 +16,7 @@ const num=(n:number)=>String(n).padStart(2,'0')
   <div class="viewport" id="reel">
    <div class="strip">
     {collection.map(p=><a class="entry" id={'work-'+p.slug} href={projectUrl(p.slug)}>
-     <div class="still"><img src={p.poster} alt="" loading="lazy" decoding="async"/></div>
+     <div class="still" style={'view-transition-name:jr-'+p.slug}><img src={p.poster} alt="" loading="lazy" decoding="async"/></div>
      <div class="row title-row"><h3><Copy pair={p.title}/></h3><span aria-hidden="true">↗</span></div>
      <p>{p.categories.join(' · ')}</p>
     </a>)}
@@ -149,6 +149,27 @@ const num=(n:number)=>String(n).padStart(2,'0')
  document.addEventListener('jr-motion',measure)
  document.addEventListener('jr-language',measure)
  window.addEventListener('pageshow',measure)
+ entries.forEach(entry=>entry.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
+  history.replaceState({...history.state,jrEntry:entry.id},'')
+ }))
+ function returnToEntry(id=location.hash.slice(1).replace(/^return-/,'')){
+  const i=entries.findIndex(entry=>entry.id===id)
+  if(i<0)return
+  if(!guided)area.scrollIntoView({block:'start',behavior:'instant'})
+  go(i,true)
+  sync()
+  entries[i].focus({preventScroll:true})
+ }
+ window.addEventListener('hashchange',()=>returnToEntry())
+ window.addEventListener('pageshow',e=>{
+  if(e.persisted||navigation?.type==='back_forward'){
+   const id=history.state?.jrEntry
+   if(!id)return
+   history.replaceState({...history.state,jrEntry:null},'')
+   requestAnimationFrame(()=>returnToEntry(id))
+  }else returnToEntry()
+ })
  const initialHash=location.hash
  const target=document.getElementById(initialHash.slice(1))
  const navigation=performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming|undefined
@@ -159,5 +180,6 @@ const num=(n:number)=>String(n).padStart(2,'0')
   }
  }
  measure()
+ if(navigation?.type!=='back_forward')returnToEntry()
  document.fonts.ready.then(()=>{measure();restoreAnchor()})
 </script>

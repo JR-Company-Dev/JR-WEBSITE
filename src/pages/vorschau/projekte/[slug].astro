@@ -10,6 +10,8 @@ export function getStaticPaths(){
 }
 const {item,next,i,total}=Astro.props
 const imported='body' in item
+const anchor=imported?'#return-work-'+item.slug:''
+const shared='view-transition-name:jr-'+item.slug
 const grimani=item.slug==='grimani-capsule-collection'
 const monimos=item.slug==='monimos'
 const charms=item.slug==='overgrown-objects'
@@ -20,7 +22,7 @@ const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drownin
 ---
 <Preview title={item.title}>
  <article class="work frame">
-  <div class="row rule"><a href="/vorschau/archive/">← Archive</a><small>{String(i+1).padStart(2,'0')} / {String(total).padStart(2,'0')}</small></div>
+  <div class="row rule"><div class="returns"><a href={'/vorschau/archive/'+anchor}>← Archive</a>{imported&&item.featured&&<a href={'/vorschau/'+anchor}>← Collection</a>}</div><small>{String(i+1).padStart(2,'0')} / {String(total).padStart(2,'0')}</small></div>
   {imported?<div class:list={["migrated",{charms,grimani,monimos,porcelain,drowning}]}>
    <div class="mast">
     <h1>{item.name}</h1>
@@ -30,16 +32,16 @@ const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drownin
     </div>
    </div>
    {item.vimeo?<div>
-    <div class="film">
+    <div class="film" style={shared}>
      <button id="watch" data-player={item.vimeo} data-name={item.name}>
       <img src={item.poster} alt="" fetchpriority="high"/>
       <span>▶ &nbsp; <Copy pair={['Auf dieser Seite abspielen','Play on this page']}/></span>
      </button>
     </div>
     <div class="row caption"><span><Copy pair={['Beim Start wird der Vimeo-Player geladen.','Starting the film loads the Vimeo player.']}/></span><a href={item.vimeo} target="_blank" rel="noopener">Vimeo ↗</a></div>
-   </div>:charms?<a data-photo href={item.poster}><img class="primary" src={item.poster} alt={item.name}/></a>:null}
+   </div>:charms?<a data-photo href={item.poster}><img style={shared} class="primary" src={item.poster} alt={item.name}/></a>:null}
    {(porcelain||drowning)&&<div class="opening">
-    {item.images.slice(0,2).map((src:string,i:number)=><a data-photo href={src}><img src={src} alt={item.name+' · 0'+(i+1)}/></a>)}
+    {item.images.slice(0,2).map((src:string,i:number)=><a data-photo href={src}><img style={i===0?shared:undefined} src={src} alt={item.name+' · 0'+(i+1)}/></a>)}
    </div>}
    <div class="copygrid">
     <div class="themes">
@@ -66,7 +68,8 @@ const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drownin
    <MediaPreview/>
    {item.process && <details><summary>Behind the Process</summary><p><Copy pair={['Platzhalter','Placeholder']}/> · <Copy pair={item.process}/></p></details>}
   </Fragment>}
-  <a class="row next" href={projectUrl(next.slug)}><small><Copy pair={['Nächstes Projekt','Next project']}/></small><span><Copy pair={next.title}/> →</span></a>
+  <a class:list={['row','next',{teaser:imported}]} href={projectUrl(next.slug)}>
+   {imported&&next.poster&&<img src={next.poster} alt="" loading="lazy" style={'view-transition-name:jr-'+next.slug}/>}<small><Copy pair={['Nächstes Projekt','Next project']}/></small><span><Copy pair={next.title}/> →</span></a>
  </article>
 </Preview>
 <script>
@@ -85,6 +88,18 @@ const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drownin
  }
 </script>
 <style>
+ .returns{display:flex;flex-wrap:wrap;gap:.6em 1.5em}
+ .returns a{padding-block:.65em}
+ .teaser{display:grid;grid-template-columns:30% minmax(0,1fr);gap:.6em 4vw;text-decoration:none}
+ .teaser img{grid-row:1/3;display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+ .teaser small{align-self:end}
+ .teaser>span{align-self:start;line-height:1.04;letter-spacing:-.04em}
+ .teaser:is(:hover,:focus-visible)>span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.1em}
+ @media(max-width:640px){
+  .teaser{grid-template-columns:1fr}
+  .teaser img{grid-row:auto;margin-bottom:.6em}
+  .returns{font-size:13px;gap:.75em}
+ }
  #showGallery{margin-top:1em;padding-block:.65em;border-bottom:1px solid}
  [data-photo]{display:block;cursor:zoom-in;position:relative;min-width:0}
  [data-photo]::after{content:'⤢';position:absolute;bottom:10px;right:10px;font:22px/1 Arial;background:var(--surface);padding:7px;opacity:0}
