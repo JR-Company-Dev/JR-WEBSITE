@@ -6,7 +6,7 @@ type Post={source?:string,copy:Copy[],date:string,cover:number,ready:boolean,tra
 const key='jr-controll-posts-v1'
 const empty=():Copy=>({title:'',topic:'',intro:'',text:'',url:''})
 const imports:Post[]=articles.map(a=>({
- copy:[0,1].map(n=>({...empty(),title:a.title[n],intro:a.intro[n],topic:a.topic[n],url:a.url})),
+ copy:[empty(),{...empty(),title:a.title,intro:a.subtitle,topic:a.topic,url:a.url}],
  source:a.slug,date:a.date,cover:-2,ready:true,trash:false
 }))
 let posts=imports.slice()
@@ -16,10 +16,10 @@ try{
  if(saved!==null){
   if(!Array.isArray(saved)||!saved.every(p=>Array.isArray(p?.copy)&&p.copy.length===2&&p.copy.every((c:Copy)=>Object.keys(empty()).every(k=>typeof c?.[k as keyof Copy]==='string'))))throw Error()
   // The source slug survives edits to the local links and moves to the trash.
-  posts=[...imports.filter(item=>!saved.some(p=>p.source===item.source||p.copy.some((c:Copy)=>c.url===item.copy[0].url))),...saved]
+  posts=[...imports.filter(item=>!saved.some(p=>p.source===item.source||p.copy.some((c:Copy)=>c.url===item.copy[1].url))),...saved]
  }
 }catch{readable=false}
-const title=(p:Post)=>p.copy[0].title.trim()||p.copy[1].title.trim()||'Ohne Titel'
+const title=(p:Post)=>(p.source?p.copy[1].title.trim():p.copy[0].title.trim()||p.copy[1].title.trim())||'Ohne Titel'
 export function coverUses(id:number){
  return posts.filter(p=>p.cover===id).map(p=>'JR Editorial · '+title(p)+(p.trash?' (Papierkorb)':''))
 }
@@ -31,6 +31,11 @@ function link(value:string){
  return ''
 }
 function issue(p:Post){
+ if(p.source){
+  const c=p.copy[1]
+  if(!c.title.trim())return 'Englischer Titel fehlt.'
+  return link(c.url)?'':'Gültigen Substack-Link ergänzen.'
+ }
  const invalid=p.copy.findIndex(c=>c.url.trim()&&!link(c.url))
  if(invalid>=0)return 'Bitte den '+(invalid?'englischen':'deutschen')+' Link als gültige HTTPS-Adresse eintragen.'
  if(!p.copy[0].title.trim())return 'Für „Bereit“ fehlt der deutsche Titel.'
@@ -56,7 +61,7 @@ export function setupPosts(stop:()=>void){
  function matches(p:Post){
   const n=filter.selectedIndex
   if(p.trash!==(n===3)||n===1&&p.ready||n===2&&!p.ready)return false
-  return p.copy.some(c=>(c.title+' '+c.topic).toLowerCase().includes(search.value.trim().toLowerCase()))
+  return (p.source?[p.copy[1]]:p.copy).some(c=>(c.title+' '+c.topic).toLowerCase().includes(search.value.trim().toLowerCase()))
  }
  function refresh(){
   list.replaceChildren()
@@ -65,8 +70,8 @@ export function setupPosts(stop:()=>void){
   for(const p of shown){
    const b=document.createElement('button'),meta=document.createElement('small')
    b.setAttribute('aria-pressed',String(p===current))
-   meta.textContent=[p.copy[language].topic,p.date,p.source?'Substack':'',p.trash?'Papierkorb':p.ready?'Bereit':'Entwurf'].filter(Boolean).join(' · ')
-   b.append(p.copy[language].title.trim()||title(p),meta)
+   meta.textContent=[p.copy[p.source?1:language].topic,p.date,p.source?'Substack':'',p.trash?'Papierkorb':p.ready?'Bereit':'Entwurf'].filter(Boolean).join(' · ')
+   b.append(p.copy[p.source?1:language].title.trim()||title(p),meta)
    b.onclick=()=>{current=p;reading=false;refresh();show()}
    list.append(b)
   }
@@ -108,10 +113,12 @@ export function setupPosts(stop:()=>void){
  }
  function show(){
   if(!current)return
-  const c=current.copy[language]
+  const locale=current.source?1:language
+  el('postDE').hidden=!!current.source
+  const c=current.copy[locale]
   el('postEditor').scrollTop=0
-  el('postDE').setAttribute('aria-pressed',String(!language))
-  el('postEN').setAttribute('aria-pressed',String(!!language))
+  el('postDE').setAttribute('aria-pressed',String(!locale))
+  el('postEN').setAttribute('aria-pressed',String(!!locale))
   el('postFields').hidden=reading
   reader.hidden=!reading
   reader.replaceChildren();el('postCover').replaceChildren()
@@ -122,7 +129,7 @@ export function setupPosts(stop:()=>void){
   for(const k of Object.keys(fields) as (keyof Copy)[])fields[k].value=c[k]
   fields.text.placeholder=current.source?'Volltext auf Substack · Hier kannst du einen lokalen Entwurf anlegen.':''
   date.value=current.date
-  el('postTopics').replaceChildren(...(language?['History','Art','Culture','Symbolism']:['Geschichte','Kunst','Kultur','Symbolismus']).map(t=>new Option(t,t)))
+  el('postTopics').replaceChildren(...(locale?['History','Art','Culture','Symbolism']:['Geschichte','Kunst','Kultur','Symbolismus']).map(t=>new Option(t,t)))
   el('trashPost').textContent=current.trash?'Wiederherstellen':'In den Papierkorb'
   el('postReady').hidden=current.trash
   validate()
@@ -134,7 +141,7 @@ export function setupPosts(stop:()=>void){
   save();refresh();validate()
  }
  for(const k of Object.keys(fields) as (keyof Copy)[])fields[k].oninput=()=>{
-  current.copy[language][k]=fields[k].value;update()
+  current.copy[current.source?1:language][k]=fields[k].value;update()
  }
  date.oninput=()=>{current.date=date.value;update()}
  el('journal').onclick=()=>{

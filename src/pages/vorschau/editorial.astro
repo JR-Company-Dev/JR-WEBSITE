@@ -1,21 +1,20 @@
 ---
 import Preview from '../../layouts/Preview.astro'
-import Copy from '../../components/Copy.astro'
 import {articles,publication,profile} from '../../data/sections'
 import {projects,projectUrl,pillars} from '../../data/portfolio'
 const anchors=['geschichte','kunst','kultur','symbolismus']
-const date=(value:string)=>['de-DE','en-GB'].map(locale=>new Date(value).toLocaleDateString(locale,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}))
+const date=(value:string)=>new Date(value).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 ---
 <Preview title={['JR Editorial','JR Editorial']}>
- <section class="journal frame">
+ <section lang="en" class="journal frame">
   <div class="row"><a href={profile}>Josua Rahn ↗</a><a href={publication}>Substack ↗</a></div>
   <h1>JR Editorial</h1>
   <div class="topics">
-   <button aria-pressed="true" data-filter="all"><Copy pair={['Alle','All']}/> ({articles.length})</button>
-   {pillars.map((p,i)=><button aria-pressed="false" data-filter={i}><Copy pair={p.name}/> ({articles.filter(a=>a.pillar===i).length})</button>)}
+   <button aria-pressed="true" data-filter="all">All ({articles.length})</button>
+   {pillars.map((p,i)=><button aria-pressed="false" data-filter={i}>{p.name[1]} ({articles.filter(a=>a.pillar===i).length})</button>)}
   </div>
  </section>
- <div class="frame issues">
+ <div lang="en" class="frame issues">
   {articles.map((a,i)=>{
    const work=projects.find(p=>p.slug===a.related)
    return <article id={a.slug} data-topic={a.pillar}>
@@ -24,14 +23,14 @@ const date=(value:string)=>['de-DE','en-GB'].map(locale=>new Date(value).toLocal
      <img src={a.cover} loading={i?'lazy':'eager'} decoding="async" referrerpolicy="no-referrer" alt=""/>
     </a>
     <div>
-     <small><time datetime={a.date}><Copy pair={date(a.date)}/></time> · <Copy pair={a.topic}/></small>
-     <h2 id={a.slug+'-headline'}><a href={a.url}><Copy pair={a.title}/></a></h2>
-     <p><Copy pair={a.intro}/></p>
-     <a class="read" href={a.url}><Copy pair={['Auf Substack lesen · Englisch','Read on Substack']}/> ↗</a>
+     <small><time datetime={a.date}>{date(a.date)}</time> · {a.topic}</small>
+     <h2 id={a.slug+'-headline'}><a href={a.url}>{a.title}</a></h2>
+     <p>{a.subtitle}</p>
+     <a class="read" href={a.url}>Read on Substack ↗</a>
      <details>
-      <summary><Copy pair={['Zum Thema','Explore the topic']}/></summary>
-      <a href={'/vorschau/philosophy/#'+anchors[a.pillar]}>Philosophy · <Copy pair={a.topic}/> ↗</a>
-      {work&&<a href={projectUrl(work.slug)}><Copy pair={['Projekt','Project']}/> · {work.name} ↗</a>}
+      <summary>Explore the topic</summary>
+      <a href={'/vorschau/philosophy/#'+anchors[a.pillar]}>Philosophy · {a.topic} ↗</a>
+      {work&&<a href={projectUrl(work.slug)}>Project · {work.name} ↗</a>}
      </details>
     </div>
    </article>
