@@ -2,19 +2,21 @@ import {articles} from '../data/sections'
 import {media,chooseCover,preview} from './media'
 
 type Copy={title:string,topic:string,intro:string,text:string,url:string}
-type Post={copy:Copy[],date:string,cover:number,ready:boolean,trash:boolean}
+type Post={source?:string,copy:Copy[],date:string,cover:number,ready:boolean,trash:boolean}
 const key='jr-controll-posts-v1'
 const empty=():Copy=>({title:'',topic:'',intro:'',text:'',url:''})
-let posts:Post[]=articles.map((a,i)=>({
- copy:[0,1].map(n=>({...empty(),title:a.title[n],intro:a.intro[n],topic:a.topic[n]})),
- date:'',cover:[1,0,2][i],ready:false,trash:false
+const imports:Post[]=articles.map(a=>({
+ copy:[0,1].map(n=>({...empty(),title:a.title[n],intro:a.intro[n],topic:a.topic[n],url:a.url})),
+ source:a.slug,date:a.date,cover:-2,ready:true,trash:false
 }))
+let posts=imports.slice()
 let readable=true
 try{
  const saved=JSON.parse(localStorage.getItem(key)??'null')
  if(saved!==null){
-  if(!Array.isArray(saved)||!saved.every(p=>p.copy?.length===2))throw Error()
-  posts=saved
+  if(!Array.isArray(saved)||!saved.every(p=>Array.isArray(p?.copy)&&p.copy.length===2&&p.copy.every((c:Copy)=>Object.keys(empty()).every(k=>typeof c?.[k as keyof Copy]==='string'))))throw Error()
+  // The source slug survives edits to the local links and moves to the trash.
+  posts=[...imports.filter(item=>!saved.some(p=>p.source===item.source||p.copy.some((c:Copy)=>c.url===item.copy[0].url))),...saved]
  }
 }catch{readable=false}
 const title=(p:Post)=>p.copy[0].title.trim()||p.copy[1].title.trim()||'Ohne Titel'
@@ -63,7 +65,7 @@ export function setupPosts(stop:()=>void){
   for(const p of shown){
    const b=document.createElement('button'),meta=document.createElement('small')
    b.setAttribute('aria-pressed',String(p===current))
-   meta.textContent=[p.copy[language].topic,p.date,p.trash?'Papierkorb':p.ready?'Bereit':'Entwurf'].filter(Boolean).join(' · ')
+   meta.textContent=[p.copy[language].topic,p.date,p.source?'Substack':'',p.trash?'Papierkorb':p.ready?'Bereit':'Entwurf'].filter(Boolean).join(' · ')
    b.append(p.copy[language].title.trim()||title(p),meta)
    b.onclick=()=>{current=p;reading=false;refresh();show()}
    list.append(b)
@@ -73,7 +75,13 @@ export function setupPosts(stop:()=>void){
  }
  function paintCover(node:HTMLElement){
   node.replaceChildren()
-  if(media.has(current.cover))node.append(preview(current.cover,false,'editorial-'))
+  const source=articles.find(a=>a.slug===current.source)
+  if(current.cover===-2&&source){
+   const image=new Image()
+   image.alt='';image.src=source.cover;image.referrerPolicy='no-referrer'
+   image.onerror=()=>image.remove()
+   node.append(image)
+  }else if(media.has(current.cover))node.append(preview(current.cover,false,'editorial-'))
   else if(node!==reader)node.textContent=current.cover<0?'Kein Titelbild':'Bild fehlt'
  }
  function read(c:Copy){
@@ -110,8 +118,9 @@ export function setupPosts(stop:()=>void){
   el('readPost').textContent=reading?'Bearbeiten':'Leseansicht'
   if(reading){read(c);return}
   paintCover(el('postCover'))
-  el('clearCover').hidden=current.cover<0
+  el('clearCover').hidden=current.cover===-1
   for(const k of Object.keys(fields) as (keyof Copy)[])fields[k].value=c[k]
+  fields.text.placeholder=current.source?'Volltext auf Substack · Hier kannst du einen lokalen Entwurf anlegen.':''
   date.value=current.date
   el('postTopics').replaceChildren(...(language?['History','Art','Culture','Symbolism']:['Geschichte','Kunst','Kultur','Symbolismus']).map(t=>new Option(t,t)))
   el('trashPost').textContent=current.trash?'Wiederherstellen':'In den Papierkorb'

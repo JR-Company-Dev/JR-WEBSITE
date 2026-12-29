@@ -40,19 +40,30 @@ import Brand from './Brand.astro'
    const code=en?'en':'de'
    document.documentElement.lang=code
    menu.textContent=en?'Menu':'Menü'
+   mode.setAttribute('aria-label',en?'Dark mode':'Dunkler Modus')
    document.querySelectorAll<HTMLElement>('[data-de]').forEach(node=>node.textContent=node.dataset[code]!)
    lang.textContent=en?'DE':'EN'
    lang.setAttribute('aria-label',en?'Auf Deutsch wechseln':'Switch to English')
    document.title='Josua Rahn — '+document.querySelector('title')!.getAttribute('data-title-'+code)
+   setMode(document.documentElement.dataset.theme==='dark')
    document.dispatchEvent(new Event('jr-language'))
  }
  function setMode(dark:boolean){
    document.documentElement.dataset.theme=dark?'dark':'light'
    mode.setAttribute('aria-pressed',String(dark))
-   mode.setAttribute('title',dark?'Light Mode':'Dark Mode')
+   mode.setAttribute('title',document.documentElement.lang==='en'?(dark?'Light mode':'Dark mode'):(dark?'Heller Modus':'Dunkler Modus'))
  }
  setLanguage(document.documentElement.lang==='en')
- setMode(document.documentElement.dataset.theme==='dark')
+ window.addEventListener('pageshow',event=>{
+  if(!event.persisted)return
+  expand(false)
+  try{
+   const theme=localStorage.getItem('jr-preview-theme')
+   const language=localStorage.getItem('jr-preview-lang')
+   if(theme)setMode(theme==='dark')
+   if(language&&language!==document.documentElement.lang)setLanguage(language==='en')
+  }catch{}
+ })
  lang.addEventListener('click',()=>{setLanguage(document.documentElement.lang==='de');save('lang',document.documentElement.lang)})
  mode.addEventListener('click',()=>{setMode(document.documentElement.dataset.theme!=='dark');save('theme',document.documentElement.dataset.theme!)})
 </script>

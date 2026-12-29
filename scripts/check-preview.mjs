@@ -41,3 +41,16 @@ for(const p of projects){
  if(p.vimeo)assert(page.ids.includes('watch'),p.slug)
 }
 console.log(pages.size+' pages, '+links+' internal links, '+projects.length+' projects, '+photos+' gallery entries verified.')
+const feed=JSON.parse(read('src/data/substack.json'))
+const editorial=pages.get('/vorschau/editorial/').markup
+assert(feed.length>0)
+assert.equal(new Set(feed.map(post=>post.url)).size,feed.length)
+for(const post of feed){
+ const url=new URL(post.url)
+ assert.equal(url.origin,'https://josuarahn.substack.com')
+ assert(url.pathname.startsWith('/p/'))
+ assert.equal(new URL(post.cover).origin,'https://substackcdn.com')
+ assert(editorial.includes('href="'+post.url+'"'),post.title)
+ assert(editorial.includes('datetime="'+post.date+'"'),post.title)
+}
+console.log(feed.length+' Substack article destinations and dates verified.')

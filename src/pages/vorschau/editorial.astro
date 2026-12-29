@@ -1,33 +1,36 @@
 ---
 import Preview from '../../layouts/Preview.astro'
 import Copy from '../../components/Copy.astro'
-import {articles,publication} from '../../data/sections'
-import {projects,projectUrl} from '../../data/portfolio'
-import Artwork from '../../components/Artwork.astro'
-const topics=['geschichte','kultur','symbolismus']
-const related=['grimani-capsule-collection','monimos','resurrection']
+import {articles,publication,profile} from '../../data/sections'
+import {projects,projectUrl,pillars} from '../../data/portfolio'
+const anchors=['geschichte','kunst','kultur','symbolismus']
+const date=(value:string)=>['de-DE','en-GB'].map(locale=>new Date(value).toLocaleDateString(locale,{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}))
 ---
 <Preview title={['JR Editorial','JR Editorial']}>
  <section class="journal frame">
-  <div class="row"><small>Josua Rahn</small>{publication?<a href={publication} rel="noopener">Substack ↗</a>:<small><Copy pair={['Themenentwürfe','Proposed topics']}/></small>}</div>
+  <div class="row"><a href={profile}>Josua Rahn ↗</a><a href={publication}>Substack ↗</a></div>
   <h1>JR Editorial</h1>
   <div class="topics">
-   {articles.map((a,i)=><a href={'#topic-'+i}><small>0{i+1}</small> <Copy pair={a.topic}/> ↓</a>)}
+   <button aria-pressed="true" data-filter="all"><Copy pair={['Alle','All']}/> ({articles.length})</button>
+   {pillars.map((p,i)=><button aria-pressed="false" data-filter={i}><Copy pair={p.name}/> ({articles.filter(a=>a.pillar===i).length})</button>)}
   </div>
  </section>
  <div class="frame issues">
   {articles.map((a,i)=>{
-   const work=projects.find(p=>p.slug===related[i])
-   return <article id={'topic-'+i}>
-    <div class="visual-study"><Artwork index={[1,0,2][i]}/></div>
+   const work=projects.find(p=>p.slug===a.related)
+   return <article id={a.slug} data-topic={a.pillar}>
+    <a class="cover" href={a.url} aria-labelledby={a.slug+'-headline'} tabindex="-1">
+     <span aria-hidden="true">JR / {String(articles.length-i).padStart(2,'0')}</span>
+     <img src={a.cover} loading={i?'lazy':'eager'} decoding="async" referrerpolicy="no-referrer" alt=""/>
+    </a>
     <div>
-     <small>0{i+1} / <Copy pair={a.topic}/> · {a.date?<time>{a.date}</time>:<Copy pair={['Entwurf','Draft']}/>}</small>
-     <h2><Copy pair={a.title}/></h2>
+     <small><time datetime={a.date}><Copy pair={date(a.date)}/></time> · <Copy pair={a.topic}/></small>
+     <h2 id={a.slug+'-headline'}><a href={a.url}><Copy pair={a.title}/></a></h2>
      <p><Copy pair={a.intro}/></p>
-     {a.url&&<a href={a.url} rel="noopener"><Copy pair={['Auf Substack lesen','Read on Substack']}/> ↗</a>}
+     <a class="read" href={a.url}><Copy pair={['Auf Substack lesen · Englisch','Read on Substack']}/> ↗</a>
      <details>
       <summary><Copy pair={['Zum Thema','Explore the topic']}/></summary>
-      <a href={'/vorschau/philosophy/#'+topics[i]}>Philosophy · <Copy pair={a.topic}/> ↗</a>
+      <a href={'/vorschau/philosophy/#'+anchors[a.pillar]}>Philosophy · <Copy pair={a.topic}/> ↗</a>
       {work&&<a href={projectUrl(work.slug)}><Copy pair={['Projekt','Project']}/> · {work.name} ↗</a>}
      </details>
     </div>
@@ -35,19 +38,34 @@ const related=['grimani-capsule-collection','monimos','resurrection']
   })}
  </div>
 </Preview>
+<script>
+ const buttons=document.querySelectorAll<HTMLButtonElement>('[data-filter]')
+ const entries=document.querySelectorAll<HTMLElement>('[data-topic]')
+ buttons.forEach(button=>button.onclick=()=>{
+  buttons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)))
+  entries.forEach(entry=>entry.hidden=button.dataset.filter!=='all'&&button.dataset.filter!==entry.dataset.topic)
+ })
+ document.querySelectorAll<HTMLImageElement>('.cover img').forEach(img=>{
+  img.onerror=()=>img.hidden=true
+  if(img.complete&&!img.naturalWidth)img.hidden=true
+ })
+</script>
 <style>
  .journal h1{font-size:15.5vw}
- .topics{display:flex;flex-wrap:wrap;gap:1em 4vw;padding:1.5em 0;border-top:1px solid}
- .topics small{margin-right:.5em}
- article{display:grid;grid-template-columns:37% 1fr;gap:6vw;padding:6vw 0;align-items:center;scroll-margin-top:68px}
+ .journal{padding-bottom:1em}
+ .topics{display:flex;flex-wrap:wrap;gap:0 3vw;padding:1em 0;border-top:1px solid}
+ .topics button{min-height:44px}
+ .topics [aria-pressed=true],.read{text-decoration:underline;text-underline-offset:5px}
+ article{display:grid;grid-template-columns:37% minmax(0,1fr);gap:5vw;padding:5vw 0;align-items:center;scroll-margin-top:68px}
  article+article{border-top:1px solid}
- .visual-study{height:clamp(170px,30vw,60vh);color:var(--editorial)}
- .visual-study :global(svg){width:100%;height:100%}
- h2{font-size:clamp(38px,6vw,125px);margin:.35em 0}
- p{max-width:38ch;font:clamp(20px,2.1vw,46px)/1.25 var(--display);margin-bottom:1.4em}
+ .cover{position:relative;display:grid;place-items:center;aspect-ratio:3/2;background:var(--editorial);color:var(--white);font:3vw var(--display)}
+ img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ h2{font-size:clamp(35px,5.1vw,110px);margin:.35em 0;overflow-wrap:anywhere}
+ h2 a:hover{text-decoration-thickness:1px}
+ p{max-width:38ch;font:clamp(20px,2vw,46px)/1.25 var(--display);margin-bottom:1.4em}
  details{margin-top:1.5em;border-top:1px solid}
  summary,details a{display:block;cursor:pointer;padding:1em 0}
  summary:after{content:'+';float:right}
  details[open] summary:after{content:'−'}
- @media(max-width:720px){article{grid-template-columns:1fr;padding-block:12vw}.topics{font-size:13px}.topics small{display:none}}
+ @media(max-width:720px){article{grid-template-columns:1fr;padding-block:10vw}.topics{font-size:13px;gap:0 5vw}}
 </style>

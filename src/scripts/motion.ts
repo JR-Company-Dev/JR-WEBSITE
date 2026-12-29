@@ -53,11 +53,19 @@ function activeChapter(){
       const end=section.id==='pillars'?document.getElementById('philosophy')!.getBoundingClientRect().bottom:box.bottom
       if(box.top<=line && line<end)current=i
     })
-    if(scrollY+innerHeight>=root.scrollHeight-2)current=links.findIndex(l=>l.hash==='#contact')
+    if(scrollY+innerHeight>=root.scrollHeight-2){
+     const last=document.querySelector('main>section:last-of-type')
+     if(last)current=sections.findIndex(s=>s===last||(last.id==='philosophy'&&s?.id==='pillars'))
+    }
   }else{
     current=links.findIndex(link=>!link.hash && link.pathname===location.pathname)
     if(location.pathname.includes('/services/'))current=links.findIndex(l=>l.hash==='#services')
-    if(location.pathname.includes('/projekte/'))current=links.findIndex(l=>l.hash==='#collection')
+    const section=document.querySelector<HTMLElement>('.work[data-section]')?.dataset.section
+    if(section){
+     const referrer=new URL(document.referrer||location.href)
+     const fromArchive=referrer.origin===location.origin&&referrer.pathname==='/vorschau/archive/'
+     current=links.findIndex(l=>section==='collection'&&!fromArchive?l.hash==='#collection':l.pathname==='/vorschau/'+(section==='experimental'?'experimental':'archive')+'/')
+    }
   }
   links.forEach((link,i)=>{
     if(i===current)link.setAttribute('aria-current',home?'location':'page')
@@ -71,5 +79,11 @@ function requestChapter(){
 if(home)window.addEventListener('scroll',requestChapter,{passive:true})
 window.addEventListener('resize',requestChapter)
 document.addEventListener('jr-language',requestChapter)
-window.addEventListener('pageshow',requestChapter)
+window.addEventListener('pageshow',event=>{
+ if(event.persisted){
+  try{paused=localStorage.getItem('jr-motion')==='reduce'}catch{}
+  syncMotion()
+ }
+ requestChapter()
+})
 requestChapter()
