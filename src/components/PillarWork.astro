@@ -1,0 +1,35 @@
+---
+import {projects,projectUrl} from '../data/portfolio'
+import Copy from './Copy.astro'
+const {index,compact=false}=Astro.props
+const examples=[
+ ['grimani-capsule-collection','Buchmalerei und Schmiedekunst aus Italien und Flandern','Manuscript illumination and metalwork from Italy and Flanders'],
+ ['angels-and-ornaments','Schwere Schmuckstücke, feine Ornamente','Heavy jewellery, delicate ornament'],
+ ['monimos','Das griechische Wort „μόνιμος“ als Idee für langlebige Produkte','The Greek word “μόνιμος” as a starting point for lasting products'],
+ ['resurrection','Ein Anhänger als Zeichen der Auferstehung','A pendant as a symbol of resurrection']
+]
+const [slug,de,en]=examples[index]
+const work=projects.find(p=>p.slug===slug&&p.themes.includes(index))!
+---
+<a class:list={['example',{compact}]} href={projectUrl(slug)}>
+ <img src={work.poster} alt="" loading="lazy" decoding="async" style={compact?undefined:'view-transition-name:jr-'+slug}/>
+ <span>
+  {compact?<small><Copy pair={['Zum Projekt','View project']}/></small>:<small><Copy pair={[de,en]}/></small>}
+  <strong>{work.name} ↗</strong>
+ </span>
+</a>
+<style>
+ .example{display:grid;grid-template-columns:37% 1fr;gap:1.5vw;align-items:center;margin-top:4svh;border-top:1px solid #ffffff66;padding-top:2svh}
+ img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#0002}
+ small{display:block;color:var(--yellow);line-height:1.35;font-size:clamp(13px,1vw,20px)}
+ strong{display:block;font:clamp(23px,2.25vw,54px)/1.04 var(--display);letter-spacing:-.03em;margin-top:.25em}
+ .example:hover{text-decoration:none}
+ .example:is(:hover,:focus-visible) strong{text-decoration:underline;text-decoration-thickness:1px}
+ .compact{margin:0;padding:0;border:0;gap:1vw;grid-template-columns:min(12vw,18svh) 1fr}
+ .compact strong{font-size:clamp(18px,1.58vw,40px)}
+ @media(max-width:760px){
+  .example{gap:4vw}
+  .compact{grid-template-columns:26vw 1fr}
+  strong{font-size:21px}
+ }
+</style>

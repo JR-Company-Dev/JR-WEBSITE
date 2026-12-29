@@ -1,4 +1,5 @@
 ---
+import PillarWork from '../../components/PillarWork.astro'
 import Preview from '../../layouts/Preview.astro'
 import Copy from '../../components/Copy.astro'
 import {pillars,manifesto} from '../../data/portfolio'
@@ -29,6 +30,7 @@ const chapters=[
      <h2><Copy pair={pillars[i].name}/></h2>
      <h3><Copy pair={pillars[i].question}/></h3>
      <p><Copy pair={[de,en]}/></p>
+     <PillarWork index={i}/>
     </section>)}
    </div>
   </div>
@@ -56,6 +58,12 @@ const chapters=[
  .ph-copy section{display:flex;flex-direction:column;justify-content:center;min-height:calc(100svh - 68px);border-bottom:1px solid #ffffff55;padding:5vh 0}
  .ph-copy h2{font-size:7vw;margin:.25em 0 .55em}
  .ph-copy h3{font-size:clamp(27px,3vw,60px);max-width:24ch;line-height:1.08;letter-spacing:-.03em;margin-bottom:.75em}
+ .ph-copy section{scroll-margin-bottom:2vh}
+ @media(prefers-reduced-motion:no-preference){
+  :global(html[data-motion=full]) .ph-copy section :global(.example img){transition:clip-path .65s var(--settle)}
+  :global(html[data-motion=full]) .ph-copy section.ahead :global(.example img){clip-path:inset(0 100% 0 0)}
+  .ph-copy section:not(.ahead) :global(.example img),.ph-copy section.ahead:focus-within :global(.example img){clip-path:inset(0)}
+ }
  .ph-end{padding:10vh 0 6vh}
  .ph-end h2{max-width:18ch;margin-bottom:1em}
  @media(min-width:861px) and (prefers-reduced-motion:no-preference){
@@ -87,7 +95,7 @@ const chapters=[
   const top=68+(matchMedia('(max-width:860px)').matches?stage.offsetHeight:0)
   const line=top+(innerHeight-top)*.48
   let active=0
-  sections.forEach((s,i)=>{if(s.getBoundingClientRect().top<=line)active=i})
+  sections.forEach((s,i)=>{const y=s.getBoundingClientRect().top;s.classList.toggle("ahead",y>innerHeight*.86);if(y<=line)active=i})
   links.forEach((a,i)=>{if(i===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(sync)}

@@ -1,4 +1,5 @@
 ---
+import PillarWork from './PillarWork.astro'
 import {pillars} from '../data/portfolio'
 import {pillar} from '../data/illustrations'
 import Copy from './Copy.astro'
@@ -11,14 +12,39 @@ import Copy from './Copy.astro'
      <span class="art" set:html={pillar(i)}></span><i aria-hidden="true">{['I','II','III','IV'][i]}</i><strong><Copy pair={item.name}/></strong>
    </button>)}
   </div>
-  <div class="row"><div class="ask" aria-live="polite">{pillars.map((item,i)=><p hidden={i!==0}><Copy pair={item.question}/></p>)}</div><a href="#philosophy">Philosophy ↓</a></div>
+  <div class="connections" aria-live="polite">
+   {pillars.map((item,i)=><div class="pairing" hidden={i!==0}>
+    <a class="ask" href={'/vorschau/philosophy/#'+['geschichte','kunst','kultur','symbolismus'][i]}>
+     <Copy pair={item.question}/> <span aria-hidden="true">↗</span>
+    </a>
+    <PillarWork index={i} compact/>
+   </div>)}
+  </div>
  </div>
 </section>
+<style>
+ @media(prefers-reduced-motion:no-preference) and (min-height:621px){
+  :global(html[data-motion=full]) .column .art :global(svg){transform:translateY(var(--shift,0)) scale(var(--scale,1))}
+ }
+ .pairing{display:grid;grid-template-columns:56% 40%;align-items:center;justify-content:space-between}
+ .connections{min-height:max(6.5vw,11svh);display:grid;align-items:center}
+ .ask span{color:var(--yellow)}
+ .ask:hover{text-decoration-thickness:1px}
+ @keyframes reveal-work{from{opacity:0;transform:translateY(8px)}}
+ @media(prefers-reduced-motion:no-preference){
+  :global(html[data-motion=full]) .pairing{animation:reveal-work .38s var(--settle) both}
+ }
+ @media(max-width:760px){
+  .pairing{grid-template-columns:1fr;gap:12px}
+  .connections{min-height:calc(60px + 15vw)}
+  .ask{font-size:clamp(19px,5vw,26px);min-height:2.3em}
+ }
+</style>
 <script>
  const hero=document.querySelector<HTMLElement>('#pillars')!
  const scene=hero.querySelector<HTMLElement>('.scene')!
  const cols=hero.querySelectorAll<HTMLButtonElement>('.column')
- const questions=hero.querySelectorAll('.ask p')
+ const questions=hero.querySelectorAll('.pairing')
  const still=matchMedia('(prefers-reduced-motion: reduce), (max-height:620px)')
  const isStill=()=>still.matches || document.documentElement.dataset.motion==='reduce'
  let active=-1
@@ -32,13 +58,26 @@ import Copy from './Copy.astro'
  function update(){
    if(isStill()){if(active<0)choose(0);return}
    const position=(68-hero.getBoundingClientRect().top)/Math.max(1,hero.offsetHeight-scene.offsetHeight)
-   const pos=Math.max(0,Math.min(1,position))*3
+   const pos=Math.max(0,Math.min(1,position))*(cols.length-1)
    choose(Math.round(pos))
-   cols.forEach((c,i)=>c.style.setProperty('--shift',Math.max(-1,Math.min(1,i-pos))*6+'%'))
+   cols.forEach((c,i)=>{
+    const distance=Math.max(-1,Math.min(1,i-pos))
+    c.style.setProperty('--shift',distance*9+'%')
+    c.style.setProperty('--scale',String(1-.17*Math.abs(distance)))
+   })
  }
  cols.forEach((c,i)=>c.onclick=()=>{
    choose(i)
    if(!isStill())window.scrollTo(0,hero.offsetTop-68+(hero.offsetHeight-scene.offsetHeight)*i/3)
+ })
+ hero.querySelector('.columns')!.addEventListener('keydown',event=>{
+   if(!(event instanceof KeyboardEvent)||event.altKey||event.metaKey||event.ctrlKey)return
+   const index=Array.from(cols).indexOf(event.target as HTMLButtonElement)
+   const target=({ArrowRight:index+1,ArrowLeft:index-1,Home:0,End:cols.length-1} as Record<string,number>)[event.key]
+   if(index<0||!cols[target])return
+   event.preventDefault()
+   cols[target].focus({preventScroll:true})
+   cols[target].click()
  })
  let frame=0
  window.addEventListener('scroll',()=>{
