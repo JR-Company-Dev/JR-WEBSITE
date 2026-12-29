@@ -1,0 +1,177 @@
+---
+import Preview from '../../layouts/Preview.astro'
+import Brand from '../../components/Brand.astro'
+import Copy from '../../components/Copy.astro'
+import Pillars from '../../components/Pillars.astro'
+import Persona from '../../components/Persona.astro'
+import {collection,projectUrl,manifesto,projects} from '../../data/portfolio'
+import {offerings} from '../../data/sections'
+const paths=[['Collection','#collection'],['Experimental','/vorschau/experimental/'],['Editorial','/vorschau/editorial/'],['About','#about'],['Philosophy','#pillars'],['Contact','#contact']]
+---
+<Preview title={['Experience · Studie','Experience · Study']}>
+ <section id="home" class="opening">
+  <div class="cabinet">
+   <div class="signatureBlock">
+    <h1>Josua Rahn</h1>
+    <p><Copy pair={['Motion- und Produktdesigner','Motion & Product Designer']}/></p>
+   </div>
+   <div class="chamber">
+    <svg class="halo" viewBox="-360 -360 720 720" fill="none" stroke="currentColor" aria-hidden="true">
+     {Array.from({length:48},(_,i)=><ellipse rx="330" ry="171" transform={'rotate('+i*3.75+')'}/>)}
+     {[346,352].map(r=><circle r={r}/>)}
+    </svg>
+    <div class="shade"></div>
+    <div id="fallback"><Brand/></div>
+    <canvas id="jewel" aria-hidden="true"></canvas>
+    <button id="clasp" title="Honey wings" aria-label="Honey wings" aria-haspopup="dialog">✧</button>
+    <div class="routes">
+     {paths.map(([name,url],i)=><a href={url}><small>0{i+1}</small>{name}<i aria-hidden="true"></i></a>)}
+    </div>
+   </div>
+   <div class="base">
+    <small>JR / <Copy pair={['Studie','Study']}/> 01</small>
+    <button id="advance"><span><Copy pair={['Scrollen oder öffnen','Scroll or open']}/></span><span hidden><Copy pair={['Zurück zum Anfang','Back to start']}/></span> <b>↓</b></button>
+    <a href="#collection">Collection ↓</a>
+   </div>
+   <div class="progress"></div>
+  </div>
+ </section>
+ <dialog id="honey">
+  <form method="dialog"><button autofocus><Copy pair={['Schließen','Close']}/> ×</button></form>
+  <a href={projectUrl('honey-wings')}><img alt="" loading="lazy" src={ projects.find(p=>p.slug==='honey-wings')!.poster }/><span>Honey wings ↗</span></a>
+ </dialog>
+ <section id="collection" class="works">
+  <div class="row"><h2>Collection</h2><a href="/vorschau/archive/">Archive ↗</a></div>
+  <div class="frames">
+   {collection.map((p,i)=><a class:list={['piece',{selected:!i}]} href={projectUrl(p.slug)}>
+    <div class="window" style={'view-transition-name:jr-'+p.slug}><img loading="lazy" alt="" src={p.poster}/><b>↗</b></div>
+    <span><small>0{i+1}</small> {p.name}</span>
+   </a>)}
+  </div>
+ </section>
+ <section id="services" class="split"><small>Services</small><div>{offerings.map((service,i)=><a href={service.url}><h3><span>0{i+1}</span>{service.title} ↗</h3></a>)}</div></section>
+ <Pillars/>
+ <section id="philosophy"><small>Philosophy / <Copy pair={['Entwurf','Draft']}/></small>
+  <div><h2><Copy pair={manifesto[0]}/></h2><p><Copy pair={manifesto[1]}/></p><a href="/vorschau/philosophy/">Philosophy ↗</a></div>
+ </section>
+ <a class="editorialLink row" href="/vorschau/editorial/"><h2>JR Editorial</h2><span>↗</span></a>
+ <a class="editorialLink row experimentLink" href="/vorschau/experimental/"><h2>Experimental</h2><span>↗</span></a>
+ <Persona/>
+</Preview>
+<script>
+ const area=document.getElementById('home')!
+ const stage=document.querySelector<HTMLElement>('.cabinet')!
+ const canvas=document.querySelector<HTMLCanvasElement>('#jewel')!
+ const advance=document.querySelector<HTMLButtonElement>('#advance')!
+ const honey=document.querySelector<HTMLDialogElement>('#honey')!
+ const clasp=document.getElementById('clasp')!
+ clasp.onclick=()=>honey.showModal()
+ document.querySelectorAll<HTMLAnchorElement>('header a[href*="#"]').forEach(a=>{if(document.querySelector(a.hash))a.href=a.hash})
+ let draw:((p:number,x:number,y:number,still:boolean)=>void)|undefined
+ let id=0,progress=0,x=0,y=0
+ const still=()=>document.documentElement.dataset.motion==='reduce'||matchMedia('(max-height:520px)').matches
+ function refresh(){
+  id=0
+  const top=area.getBoundingClientRect().top
+  const span=Math.max(1,area.offsetHeight-stage.offsetHeight)
+  progress=still()?1:Math.min(1,Math.max(0,(68-top)/span))
+  stage.style.setProperty('--fraction',String(progress))
+  stage.style.setProperty('--angle',progress*24+'deg')
+  advance.children[0].toggleAttribute('hidden',progress>.68)
+  advance.children[1].toggleAttribute('hidden',progress<=.68)
+  advance.lastElementChild!.textContent=progress>.68?'↑':'↓'
+  if(top<=innerHeight&&top+area.offsetHeight>=0)draw?.(progress,still()?0:x,still()?0:y,still())
+ }
+ function request(){if(!id)id=requestAnimationFrame(refresh)}
+ advance.onclick=()=>window.scrollTo({top:area.offsetTop-68+(progress>.68?0:area.offsetHeight-stage.offsetHeight),behavior:still()?'instant':'smooth'})
+ stage.onpointermove=e=>{
+  if(still()||e.pointerType!=='mouse'||e.target===clasp)return
+  x=e.clientX/innerWidth*2-1;y=e.clientY/innerHeight*2-1;request()
+ }
+ stage.onpointerleave=()=>{x=y=0;request()}
+ window.addEventListener('scroll',request,{passive:true})
+ window.addEventListener('resize',request)
+ window.addEventListener('pageshow',request)
+ document.addEventListener('jr-motion',request)
+ const pieces=document.querySelectorAll<HTMLElement>('.piece')
+ for(const piece of pieces){
+  const show=()=>pieces.forEach(p=>p.classList.toggle('selected',p===piece))
+  piece.onfocus=show;piece.onpointerenter=show
+ }
+ refresh()
+ import('../../scripts/casket').then(module=>{
+  draw=module.setup(canvas);refresh();stage.classList.add('rendered')
+ }).catch(()=>{draw=undefined;stage.classList.add('flat')})
+ canvas.addEventListener('webglcontextlost',()=>stage.classList.remove('rendered'))
+ canvas.addEventListener('webglcontextrestored',()=>{stage.classList.add('rendered');request()})
+</script>
+<style>
+ :global(header){background:var(--blue);color:var(--white);border-color:#ffffff50}
+ :global(header .logo){color:var(--yellow)}
+ :global(header nav.open){background:var(--blue)}
+ #home.opening{display:block;height:240svh;min-height:0;padding:0;position:relative}
+ .cabinet{position:sticky;top:68px;height:calc(100svh - 68px);min-height:490px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;padding:0 var(--pad);background:radial-gradient(ellipse at 50% 60%,#214dff 0%,var(--blue) 55%,#0026da)}
+ .signatureBlock{text-align:center;padding-top:clamp(16px,3.8vh,60px);z-index:1;pointer-events:none}
+ h1{font-size:clamp(60px,min(10vw,14svh),164px);line-height:.96;letter-spacing:-.065em}
+ .signatureBlock p{font-size:clamp(14px,1.3vw,24px);margin-top:.7em}
+ .chamber{position:relative;display:grid;place-items:center;min-height:0}
+ .halo,.shade,#fallback,#jewel{position:absolute;pointer-events:none}
+ .halo{height:101%;width:80%;color:#e1eaff;opacity:.34;transform:rotate(var(--angle,0deg));stroke-width:.7}
+ .shade{width:min(46vh,48vw);height:10%;bottom:4%;background:radial-gradient(ellipse,#00093a99,transparent 69%);filter:blur(7px)}
+ #jewel{width:100%;height:106%;top:-4%}
+ #fallback{width:30%;height:54%;color:var(--yellow)}
+ #home.opening:has(.flat){height:auto}
+ .rendered #fallback{display:none}
+ #clasp{position:absolute;bottom:1%;font-size:28px;width:46px;height:46px;color:var(--yellow);z-index:2}
+ .rendered #clasp{transform:translate(-50%,-50%);border-radius:50%;font-size:0;width:54px;height:44px}
+ .rendered #clasp:is(:focus-visible,:hover){outline:1px solid var(--yellow);outline-offset:4px}
+ .routes{position:absolute;inset:23% 0 20%;display:grid;grid-template-columns:24% 24%;align-items:center;justify-content:space-between}
+ #home .routes a{display:flex;align-items:center;gap:12px;color:var(--white);font:clamp(22px,min(2.6vw,4.35svh),52px)/1 var(--display);letter-spacing:-.045em;min-height:44px}
+ .routes a:is(:hover,:focus-visible){color:var(--yellow)!important;text-decoration:none}
+ .routes small{font:11px Arial;letter-spacing:0;color:var(--yellow)}
+ .routes i{height:1px;background:currentColor;flex:1;opacity:.7;position:relative}
+ .routes i:after{content:'';position:absolute;right:0;top:-2px;width:5px;height:5px;background:var(--yellow);transform:rotate(45deg)}
+ .routes a:nth-child(n+4){flex-direction:row-reverse;grid-column:2}
+ .routes a:nth-child(n+4) i{transform:rotate(180deg)}
+ .routes a:nth-child(4){grid-row:1}.routes a:nth-child(5){grid-row:2}.routes a:nth-child(6){grid-row:3}
+ .base{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:68px;border-top:1px solid #ffffff60}
+ .base a{justify-self:end}
+ .base b{font-size:22px;margin-left:10px;font-weight:400}
+ .progress{position:absolute;bottom:0;height:3px;background:var(--yellow);width:100%;transform-origin:left;transform:scaleX(var(--fraction,0))}
+ #honey{width:min(520px,94vw);background:var(--surface);color:var(--type);padding:20px;border:0}
+ #honey::backdrop{background:#0009}
+ #honey form{text-align:right;margin-bottom:12px}
+ #honey img{width:100%;display:block}
+ #honey span{display:block;font:42px var(--display);margin-top:12px}
+ #collection.works{padding:7vw var(--pad) 4vw}
+ .works .row{align-items:baseline;margin-bottom:2.5vw}
+ .frames{display:flex;gap:1vw}
+ .piece{flex:1;min-width:0}
+ .piece.selected{flex:3}
+ .window{height:min(46vw,60vh);position:relative;overflow:hidden;background:var(--type)}
+ .window img{width:100%;height:100%;object-fit:cover}
+ .window b{position:absolute;right:12px;bottom:10px;color:white;font:28px Arial;text-shadow:0 1px 5px #000}
+ .piece span{display:block;margin-top:12px;font-size:clamp(14px,1.25vw,24px)}
+ .piece small{margin-right:.5em}
+ @media(prefers-reduced-motion:no-preference){:global(html[data-motion=full]) .piece{transition:flex .7s var(--settle)}}
+ :global(html[data-motion=reduce]) #home.opening{height:auto}
+ :global(html[data-motion=reduce]) #advance,.flat #advance{visibility:hidden}
+ @media(max-width:850px){
+  h1{font-size:min(15.7vw,10svh)}
+  .chamber{padding-bottom:128px}
+  .routes{inset:auto 0 0;height:132px;grid-template-columns:46% 46%}
+  #home .routes a{font-size:clamp(18px,4.9vw,26px);gap:6px}
+  .routes small{font-size:9px}
+  #jewel{top:-3%;height:calc(106% - 122px)}
+  .halo{top:-3%;height:calc(106% - 122px);width:100%}
+  #fallback{top:12%;height:42%}
+  .shade{bottom:145px;width:70%}
+  #clasp{bottom:130px;right:0}
+  .base{font-size:12px;min-height:58px}.base b{margin-left:3px;font-size:16px}
+  .base small{font-size:9px;max-width:62px}
+  .frames{display:grid;grid-template-columns:1fr 1fr;gap:5vw 3vw}
+  .window{height:48vw}
+  .piece span{font-size:14px}
+ }
+ @media(max-height:520px){#home.opening{height:auto}.cabinet{position:relative;top:0;min-height:580px}#advance{visibility:hidden}}
+</style>
