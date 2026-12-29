@@ -1,4 +1,5 @@
 ---
+import Vocabulary from './Vocabulary.astro'
 import Brand from './Brand.astro'
 import Copy from './Copy.astro'
 const site='https://josuarahn.com/'
@@ -13,7 +14,8 @@ const cards=roles.map(role=>'data:text/vcard;charset=utf-8,'+encodeURIComponent(
  <small>04 / About</small>
  <div>
   <h2>Josua Rahn</h2>
-  <p class="intro"><Copy pair={['Ich verbinde 3D Motion, Product Design und Schmuckdesign zu visuellen Konzepten mit Charakter, Präzision und Tiefe','I combine 3D motion, product design and jewellery design to create visual concepts with character, precision and depth.']}/></p>
+  <p class="intro"><Copy pair={['Ich verbinde 3D Motion, Product Design und Schmuckdesign zu visuellen Konzepten mit Charakter, Präzision und Tiefe.','I combine 3D motion, product design and jewellery design to create visual concepts with character, precision and depth.']}/></p>
+  <Vocabulary/>
   <div class="more"><a href="/vorschau/philosophy/">Philosophy ↗</a><a href="/vorschau/archive/">Archive ↗</a><a href="#contact">Contact ↓</a></div>
  </div>
 </section>
@@ -27,6 +29,7 @@ const cards=roles.map(role=>'data:text/vcard;charset=utf-8,'+encodeURIComponent(
   <a href="https://www.instagram.com/josuarahn">Instagram ↗</a>
   <div class="actions">
    <a id="vcf" download="Josua-Rahn.vcf" href={cards[0]} data-english={cards[1]}><Copy pair={['Kontakt speichern','Save contact']}/> ↓</a>
+   <button id="copyMail" data-link={email}><Copy pair={['E-Mail kopieren','Copy email']}/></button>
    <button id="copySite" data-link={site}><Copy pair={['Link kopieren','Copy link']}/></button>
   </div>
   <span role="status" id="feedback"></span>
@@ -66,13 +69,14 @@ const cards=roles.map(role=>'data:text/vcard;charset=utf-8,'+encodeURIComponent(
  }
  document.addEventListener('jr-language',syncCard)
  syncCard()
- const copy=document.querySelector<HTMLButtonElement>('#copySite')!
+ for(const copy of document.querySelectorAll<HTMLButtonElement>('#copySite,#copyMail')){
  copy.onclick=async()=>{
   try{
    await navigator.clipboard.writeText(copy.dataset.link!)
-   feedback.textContent=document.documentElement.lang==='en'?'Link copied':'Link kopiert'
+   feedback.textContent=copy.id==='copyMail'?(document.documentElement.lang==='en'?'Email copied':'E-Mail kopiert'):(document.documentElement.lang==='en'?'Link copied':'Link kopiert')
   }catch{feedback.textContent=copy.dataset.link!}
  }
+}
 </script>
 <style>
  #about .intro{font:400 clamp(27px,3.1vw,64px)/1.13 var(--display);letter-spacing:-.03em;max-width:31ch;margin-top:1em}

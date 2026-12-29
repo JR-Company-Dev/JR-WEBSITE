@@ -29,3 +29,20 @@
  #instructions{font-size:12px;max-width:90%}
  #space{height:clamp(320px,47svh,520px)}
 }
+.viewTools,.direct{position:absolute;z-index:1;display:flex;gap:1.1em;font-size:14px}
+.viewTools{top:.85rem;left:0}
+.viewTools button,.direct a,.help summary{padding-block:12px;min-height:44px}
+.direct{right:0;bottom:0;color:var(--yellow)}
+.help summary{cursor:pointer;width:fit-content}
+.help p{max-width:60ch}
+.room-open{overflow:hidden}
+.viewport.large{position:fixed;inset:0;z-index:20;background:#08090b}
+.large #space{height:100dvh}
+.large :is(.viewTools,#instructions){left:var(--pad)}
+.large :is(.direct,.camera){right:var(--pad)}
+@media(max-width:720px){
+ .viewTools,.camera{font-size:13px;top:0}
+ .camera{top:42px}
+ .direct{bottom:25px}
+ #instructions{font-size:10px;bottom:5px}
+}

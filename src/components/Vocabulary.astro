@@ -1,0 +1,45 @@
+---
+import {projects,projectUrl,vocabulary} from '../data/portfolio'
+import Copy from './Copy.astro'
+const slugs=['resurrection','porcelain-and-pearls','angels-and-ornaments','monimos','overgrown-objects','honey-wings']
+const works=slugs.map(slug=>projects.find(p=>p.slug===slug)!)
+---
+<div class="vocab">
+ <div class="terms">
+  {vocabulary.map((pair,i)=><button aria-pressed={i===0?'true':'false'} aria-controls={'motif-'+i}><small>0{i+1}</small><Copy pair={pair}/></button>)}
+ </div>
+ <div aria-live="polite">
+  {works.map((work,i)=><a id={'motif-'+i} href={projectUrl(work.slug)} hidden={i!==0}>
+   <img src={work.poster} alt="" loading="lazy" decoding="async"/>
+   <span class="row"><span>{work.name}</span><span>↗</span></span>
+  </a>)}
+ </div>
+</div>
+<script>
+ const terms=[...document.querySelectorAll<HTMLButtonElement>('.terms button')]
+ terms.forEach((b,i)=>{
+  b.onclick=()=>terms.forEach((item,n)=>{
+   item.setAttribute('aria-pressed',String(i===n))
+   document.getElementById('motif-'+n)!.hidden=n!==i
+  })
+  b.onkeydown=e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey)return
+   const next=({ArrowDown:i+1,ArrowRight:i+1,ArrowLeft:i-1,ArrowUp:i-1,Home:0,End:terms.length-1} as Record<string,number>)[e.key]
+   if(next===undefined)return
+   e.preventDefault()
+   const target=terms[(terms.length+next)%terms.length]
+   target.focus();target.click()
+  }
+ })
+</script>
+<style>
+ .vocab{margin:4vw 0 2vw;display:grid;grid-template-columns:37% 1fr;gap:4vw;align-items:center}
+ button{display:flex;align-items:baseline;gap:1em;font:clamp(20px,2.4vw,48px)/1 var(--display);border-top:1px solid #ffffff66;padding:.35em 0;min-height:44px;width:100%}
+ button[aria-pressed=true]{color:var(--yellow);border-color:currentColor}
+ small{font:12px var(--body,Arial)}
+ img{display:block;width:100%;aspect-ratio:16/10;object-fit:contain;background:#0002}
+ .row{padding-block:.8em;border-bottom:1px solid #ffffff66}
+ @media(prefers-reduced-motion:no-preference){:global(html[data-motion=full]) a img{animation:appear .5s var(--settle)}}
+ @keyframes appear{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+ @media(max-width:760px){.vocab{grid-template-columns:1fr}.terms{display:grid;grid-template-columns:1fr 1fr;gap:0 4vw}button{gap:.4em;font-size:clamp(17px,5vw,25px)}}
+</style>

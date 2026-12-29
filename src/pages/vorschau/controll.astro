@@ -1,5 +1,7 @@
 ---
 import {offerings} from '../../data/sections'
+import Structure from '../../components/Structure.astro'
+import ProjectContent from '../../components/ProjectContent.astro'
 import Brand from '../../components/Brand.astro'
 import Artwork from '../../components/Artwork.astro'
 import '../../styles/controll.css'
@@ -21,6 +23,7 @@ import '../../styles/controll.css'
  <aside class="library">
   <h2>Seitenstruktur</h2>
   <select id="module" aria-label="Abschnitt"><option>Startseite · Hero</option><option>Collection · ALVE</option><option>Collection · Siegelring</option></select>
+  <button id="layoutLab">Startseite anordnen ↗</button>
   <button id="manage">Projekte verwalten ↗</button>
   <button id="journal">JR Editorial ↗</button>
   <h2>Ebenen <button id="add">+ Text</button></h2>
@@ -50,12 +53,15 @@ import '../../styles/controll.css'
    <div class="ruler">{[0,25,50,75,100].map(t=><span>{t}%</span>)}</div>
    <input id="seek" aria-label="Scrollfortschritt" type="range" min="0" max="100" step="1" value="0"/>
    <div id="keys"></div>
+   <div class="line"><button id="prevKey">← Keyframe</button><button id="nextKey">Keyframe →</button></div>
   </section>
  </section>
  <aside class="inspector">
   <h2>Eigenschaften</h2>
   <div id="mobileInfo" hidden><p id="inherit"></p><button id="linkLayout">Desktop übernehmen</button><p style="margin-top:8px">Texte, Ebenen und Hintergrund gelten für beide Ansichten.</p><hr/></div>
   <div id="animation" hidden>
+   <label>Abspieldauer (Sekunden)<input type="number" id="duration" min="0.5" max="60" step="0.5" value="4"/></label>
+   <p>Im Modus Vorschau mit Mausrad oder Trackpad über der Zeichenfläche durch die Bewegung scrollen.</p>
    <label>Verlauf der Ebene<select id="curve"><option>Linear</option><option>Sanft</option><option>Beschleunigen</option><option>Abbremsen</option><option>Eigene Bézierkurve</option></select></label>
    <svg class="graph" viewBox="0 0 200 130" aria-label="Bézierkurve">
     <path d="M16 16V114H184" stroke="var(--sub)" fill="none"/>
@@ -71,10 +77,10 @@ import '../../styles/controll.css'
   </div>
   <label id="textField">Inhalt <textarea id="copy" rows="3" maxlength="160"></textarea></label>
   <div id="transform">
-    {['X (%)','Y (%)','Größe (%)','Rotation (°)','Deckkraft (%)'].map((name,i)=><label>{name}<input data-index={i} type="number" step="1" min={[0,0,10,-360,0][i]} max={[100,100,300,360,100][i]}/></label>)}
+    {['X (%)','Y (%)','Größe (%)','Rotation (°)','Deckkraft (%)','Neigung X (°)','Neigung Y (°)','Tiefe (% Breite)'].map((name,i)=><label>{name}<input data-index={i} type="number" step="1" min={[0,0,10,-360,0,-180,-180,-100][i]} max={[100,100,300,360,100,180,180,60][i]}/></label>)}
   </div>
   <p id="poseInfo"></p>
-  <button id="remove">Ebene entfernen</button>
+  <div class="line"><button id="duplicate">Duplizieren</button><button id="remove">Entfernen</button></div>
   <hr/>
   <label>Hintergrund<select id="palette"><option>Mother of Blue</option><option>White Spirit</option><option>Dark Black</option><option>Holy Yellow</option><option>Saint Red</option></select></label>
   <hr/><button id="reset">Abschnitt zurücksetzen</button>
@@ -114,6 +120,8 @@ import '../../styles/controll.css'
  </div>
  <p>Nur in diesem Browser · Datum und Titelbild gelten für beide Sprachen. Kein automatischer Versand an Substack.</p>
 </dialog>
+<Structure/>
+<ProjectContent/>
 <dialog id="projects" aria-labelledby="projectTitle">
  <div class="line"><h2 id="projectTitle">Projekte</h2><button id="closeProjects">Schließen ×</button></div>
  <div class="mediaTools">
@@ -127,7 +135,7 @@ import '../../styles/controll.css'
   <div id="projectList"></div>
   <section id="projectDetails" hidden>
    <div class="line"><h2>Projektdaten</h2><div><button id="earlier" aria-label="Projekt nach oben">↑</button> <button id="later" aria-label="Projekt nach unten">↓</button></div></div>
-   <a id="sourceProject" hidden target="_blank" rel="noopener"></a>
+   <button id="editContent">Text, Vimeo und Bildserie ↗</button> <a id="sourceProject" hidden target="_blank" rel="noopener"></a>
    <div class="projectFields">
     <label>Titel · DE<input id="nameDE" maxlength="160" placeholder="Projektname"/></label>
     <label>Titel · EN<input id="nameEN" maxlength="160" placeholder="Wie DE"/></label>
@@ -168,6 +176,6 @@ import '../../styles/controll.css'
  </div>
  <p id="storage"></p>
 </dialog>
-<footer><span>JR Controll · 0.6</span><span>Nur Testdaten · Keine Veröffentlichung</span><a href="/vorschau/">Zur Website ↗</a></footer>
+<footer><span>JR Controll · 0.7</span><span>Lokal im Browser · Keine Veröffentlichung</span><a href="/vorschau/">Zur Website ↗</a></footer>
 <script>import '../../scripts/controll'</script>
 </body></html>

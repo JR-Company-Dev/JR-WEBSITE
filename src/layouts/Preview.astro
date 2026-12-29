@@ -25,10 +25,16 @@ const {title=['Motion- und Produktdesign','Motion and Product Design']}=Astro.pr
   </script>
 </head>
 <body>
+ <a class="skip" href="#top"><Copy pair={['Zum Inhalt','Skip to content']}/></a>
  <Navigation/>
  <script>import '../scripts/motion'</script>
- <main id="top"><slot/></main>
+ <main id="top" tabindex="-1"><slot/></main>
  <footer><span>JR / <Copy pair={['Entwicklungsvorschau','Development preview']}/></span>
   <button id="motion" aria-pressed="false"><Copy pair={['Bewegung reduzieren','Reduce motion']}/><span data-system hidden>(System)</span></button>
   <a href="#top"><Copy pair={['Nach oben ↑','Back to top ↑']}/></a></footer>
 </body></html>
+<style>
+ .skip{position:fixed;top:.5em;left:.5em;z-index:20;background:var(--type);color:var(--surface);padding:1em;transform:translateY(-160%)}
+ .skip:focus{transform:none}
+ main:focus{outline:none}
+</style>

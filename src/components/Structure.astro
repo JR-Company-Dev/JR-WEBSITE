@@ -1,0 +1,117 @@
+<dialog id="structure" aria-labelledby="structureTitle">
+ <div class="line"><h2 id="structureTitle">Startseite · Reihenfolge</h2><button id="leaveStructure">Schließen ×</button></div>
+ <div class="structureBody">
+  <div>
+   <div class="line"><button id="wideView" aria-pressed="true">Desktop</button><button id="smallView" aria-pressed="false">Mobil</button></div>
+   <p>Der Einstieg bleibt oben. Ein Klick auf einen Abschnitt zeigt seine Position. Die Pfeile verschieben ihn.</p>
+   <div id="parts"></div>
+   <p id="structureNote" role="status">Nur in diesem Browser</p>
+   <button id="resetStructure">Ausgangsreihenfolge</button>
+  </div>
+  <div id="structureView"><iframe title="Lokale Startseitenvorschau"></iframe></div>
+ </div>
+</dialog>
+<script>
+ const modal=document.querySelector<HTMLDialogElement>('#structure')!
+ const frame=modal.querySelector('iframe')!
+ const viewport=frame.parentElement!
+ const list=modal.querySelector<HTMLElement>('#parts')!
+ const note=modal.querySelector<HTMLElement>('#structureNote')!
+ const sections=[
+  ['Collection','#collection'],['Services','#services'],['JR Editorial','.editorialLink:not(.experimentLink)'],
+  ['Experimental','.experimentLink'],['Philosophy','#pillars, #philosophy'],['About','#about'],['Contact','#contact']
+ ] as const
+ const defaults=sections.map((_,i)=>i)
+ const key='jr-structure-v1'
+ let order=defaults.slice(),mobile=false
+ try{
+  const saved=JSON.parse(localStorage.getItem(key)??'null')
+  if(Array.isArray(saved)&&saved.length===defaults.length&&defaults.every(i=>saved.includes(i)))order=saved
+ }catch{}
+ function fit(){
+  const width=mobile?390:1440,height=mobile?844:900
+  const factor=Math.min(viewport.clientWidth/width,viewport.clientHeight/height)
+  Object.assign(frame.style,{width:width+'px',height:height+'px',transform:'translate(-50%,-50%) scale('+factor+')'})
+ }
+ new ResizeObserver(fit).observe(viewport)
+ function arrange(focus?:number){
+  const doc=frame.contentDocument
+  const main=doc?.querySelector('main#top')
+  if(!main||!doc?.querySelector('#home'))return
+  const parts=order.map(n=>[...main.querySelectorAll(sections[n][1])])
+  const numbered=parts.flat().filter(el=>el.matches('#collection,#services,#philosophy,#about,#contact'))
+  numbered.forEach((section,i)=>{
+   const label=section.querySelector(':scope > small, :scope > .card-info > small')?.firstChild
+   if(label?.nodeType===3)label.textContent=label.textContent?.replace(/^\d+ \//,String(i+1).padStart(2,'0')+' /')??''
+  })
+  for(const group of parts)main.append(...group)
+  frame.contentWindow?.dispatchEvent(new Event('resize'))
+  if(focus!==undefined)main.querySelector(sections[focus][1])?.scrollIntoView({block:'start',behavior:'instant'})
+ }
+ function save(index?:number){
+  try{localStorage.setItem(key,JSON.stringify(order));note.textContent='Lokal gespeichert · Keine Veröffentlichung'}
+  catch{note.textContent='Speichern nicht möglich'}
+  draw();arrange(index)
+  if(index!==undefined)list.querySelector<HTMLButtonElement>('[data-part="'+index+'"]')?.focus()
+ }
+ function draw(){
+  list.replaceChildren()
+  order.forEach((index,pos)=>{
+   const row=document.createElement('div')
+   const title=sections[index][0]
+   const pick=document.createElement('button')
+   pick.textContent=(pos+1)+' · '+title;pick.dataset.part=String(index)
+   pick.onclick=()=>arrange(index)
+   row.append(pick)
+   for(const direction of [-1,1]){
+    const b=document.createElement('button')
+    b.textContent=direction<0?'↑':'↓'
+    b.setAttribute('aria-label',title+(direction<0?' nach oben':' nach unten'))
+    b.disabled=order[pos+direction]===undefined
+    b.onclick=()=>{
+     order.splice(pos,1);order.splice(pos+direction,0,index)
+     save(index)
+    }
+    row.append(b)
+   }
+   list.append(row)
+  })
+ }
+ frame.onload=()=>{
+  const doc=frame.contentDocument
+  if(!doc?.querySelector('#home'))return
+  doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!doc.querySelector('dialog[open]'))modal.close()})
+  doc.addEventListener('click',e=>{
+   const a=(e.target as Element).closest('a')
+   if(!a)return
+   e.preventDefault()
+   if(a.pathname==='/vorschau/'&&a.hash)doc.getElementById(a.hash.slice(1))?.scrollIntoView({behavior:'instant'})
+   else note.textContent='Externe Ziele und Unterseiten sind in dieser Ansicht deaktiviert.'
+  },true)
+  fit();arrange()
+ }
+ for(const [i,b] of [document.getElementById('wideView')!,document.getElementById('smallView')!].entries()){
+  b.onclick=()=>{
+   mobile=!!i
+   document.getElementById('wideView')!.setAttribute('aria-pressed',String(!mobile))
+   document.getElementById('smallView')!.setAttribute('aria-pressed',String(mobile))
+   fit()
+  }
+ }
+ document.getElementById('resetStructure')!.onclick=()=>{order=defaults.slice();save();frame.contentWindow?.scrollTo(0,0)}
+ document.getElementById('layoutLab')!.onclick=()=>{draw();modal.showModal();fit();frame.src='/vorschau/'}
+ document.getElementById('leaveStructure')!.onclick=()=>modal.close()
+ modal.onclose=()=>frame.removeAttribute('src')
+</script>
+<style>
+ dialog{width:96vw;height:94dvh;padding:18px;border:1px solid var(--line);background:var(--panel);color:var(--text)}
+ dialog::backdrop{background:#000a}
+ h2{margin:0}
+ .structureBody{display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px;height:calc(100% - 48px);margin-top:12px}
+ .structureBody>div:first-child{overflow:auto}
+ #structureView{background:var(--desk);position:relative;overflow:hidden}
+ iframe{position:absolute;top:50%;left:50%;border:0}
+ #parts :global(div){display:grid;grid-template-columns:1fr auto auto;gap:4px;margin-bottom:6px}
+ #parts :global(button:first-child){text-align:left}
+ @media(max-width:740px){.structureBody{grid-template-columns:1fr;grid-template-rows:40% 1fr}.structureBody>div:first-child{order:2}}
+</style>

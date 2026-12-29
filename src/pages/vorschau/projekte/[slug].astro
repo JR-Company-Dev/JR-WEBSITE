@@ -6,9 +6,9 @@ import Copy from '../../../components/Copy.astro'
 import Artwork from '../../../components/Artwork.astro'
 import MediaPreview from '../../../components/MediaPreview.astro'
 export function getStaticPaths(){
- return [archive,samples].flatMap(list=>list.map((item,i)=>({params:{slug:item.slug},props:{item,next:list[(i+1)%list.length],i,total:list.length}})))
+ return [archive,samples].flatMap(list=>list.map((item,i)=>({params:{slug:item.slug},props:{item,previous:list[(i+list.length-1)%list.length],next:list[(i+1)%list.length],i,total:list.length}})))
 }
-const {item,next,i,total}=Astro.props
+const {item,previous,next,i,total}=Astro.props
 const imported='body' in item
 const anchor=imported?'#return-work-'+item.slug:''
 const shared='view-transition-name:jr-'+item.slug
@@ -68,6 +68,10 @@ const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drownin
    <MediaPreview/>
    {item.process && <details><summary>Behind the Process</summary><p><Copy pair={['Platzhalter','Placeholder']}/> · <Copy pair={item.process}/></p></details>}
   </Fragment>}
+  <div class="row routes">
+   <a href={projectUrl(previous.slug)}>← <Copy pair={['Vorheriges Projekt','Previous project']}/><strong><Copy pair={previous.title}/></strong></a>
+   {imported&&<a href="/vorschau/#contact"><Copy pair={['Kontakt','Contact']}/> ↗</a>}
+  </div>
   <a class:list={['row','next',{teaser:imported}]} href={projectUrl(next.slug)}>
    {imported&&next.poster&&<img src={next.poster} alt="" loading="lazy" style={'view-transition-name:jr-'+next.slug}/>}<small><Copy pair={['Nächstes Projekt','Next project']}/></small><span><Copy pair={next.title}/> →</span></a>
  </article>
@@ -88,6 +92,9 @@ const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drownin
  }
 </script>
 <style>
+ .routes{border-block:1px solid;padding-block:1.5em;margin-top:3em}
+ .routes strong{display:block;font:clamp(23px,2.4vw,48px)/1.1 var(--display);margin-top:.35em}
+ .routes a:last-child{flex-shrink:0}
  .returns{display:flex;flex-wrap:wrap;gap:.6em 1.5em}
  .returns a{padding-block:.65em}
  .teaser{display:grid;grid-template-columns:30% minmax(0,1fr);gap:.6em 4vw;text-decoration:none}
@@ -126,7 +133,7 @@ const groups:Record<number,number[]>=porcelain?{0:[2,5],2:[5,7],3:[7,8]}:drownin
  @media(max-width:640px){.opening{grid-template-columns:1fr;gap:12px}}
  .plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vw;margin:2.5em 0}
  .plates a:first-child:nth-last-child(odd){grid-column:1/-1}
- .plates img{width:100%;height:auto;max-height:80vh;display:block;object-fit:contain}
+ .plates img{width:100%;height:auto;min-height:44px;max-height:80vh;display:block;object-fit:contain}
  @media(min-width:761px){
   .drowning .opening{max-width:min(100%,104vh);margin:auto;gap:2vw}
   .drowning .original p:nth-last-of-type(-n+3){font:clamp(50px,9vw,180px)/.85 var(--display);letter-spacing:-.05em;margin:0}

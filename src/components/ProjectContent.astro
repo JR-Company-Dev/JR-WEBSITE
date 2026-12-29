@@ -1,0 +1,41 @@
+---
+import {pillars} from '../data/portfolio'
+---
+<dialog id="contentEditor" aria-labelledby="contentName">
+ <div class="line"><h2 id="contentName"></h2><button id="leaveContent">Schließen ×</button></div>
+ <p>Lokale Arbeitskopie · Änderungen an Text und Medien gelten für beide Vorschauformate. Keine Veröffentlichung.</p>
+ <div class="line">
+  <div><button id="contentDE">DE</button> <button id="contentEN">EN</button></div>
+  <button id="contentRead">Leseansicht</button>
+ </div>
+ <div id="contentInputs">
+  <label>Untertitel<input id="subtitle" maxlength="240"/></label>
+  <label>Projekttext<textarea rows="9" id="bodyText"></textarea></label>
+  <label>Behind the Process · optional<textarea rows="3" id="processText"></textarea></label>
+  <label>Vimeo · Link oder Player-URL<input id="filmURL" type="url" placeholder="https://vimeo.com/…"/></label>
+  <fieldset class="destinations"><legend>Vier Säulen</legend>
+   {pillars.map((p,i)=><label><input type="checkbox" data-theme-id={i}/>{p.name[0]}</label>)}
+  </fieldset>
+  <div class="line"><h3>Bildserie</h3><button id="addPhoto">+ Bild aus Mediathek</button></div>
+  <div id="photoOrder"></div>
+ </div>
+ <article id="readContent" hidden></article>
+ <div class="line saveBar"><span id="contentStatus" role="status"></span><button class="primary" id="saveContent">Lokal übernehmen</button></div>
+</dialog>
+<style is:global>
+ #contentEditor{width:min(780px,95vw);background:var(--panel);color:var(--text);border:1px solid var(--line);padding:20px;max-height:92dvh}
+ #contentEditor::backdrop{background:#0009}
+ #contentEditor h2{margin:0;font-size:20px}
+ #contentInputs>label{display:block;margin:14px 0}
+ #contentInputs>label :is(input,textarea){display:block;color:var(--text);width:100%;margin-top:5px;font-size:14px;line-height:1.55}
+ #photoOrder>div{display:grid;grid-template-columns:30px 70px 1fr auto auto auto;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+ #photoOrder :is(img,svg){width:70px;height:48px;object-fit:contain}
+ #photoOrder input{width:100%}
+ #readContent{padding:1em;overflow-wrap:anywhere;white-space:pre-wrap}
+ #readContent h3{font:42px/1.1 Georgia,serif;margin:20px 0}
+ #readContent p{font-size:17px;color:var(--text);line-height:1.6}
+ #readContent :is(svg,img){width:100%;height:auto;max-height:64vh;object-fit:contain}
+ #readContent a{color:var(--focus)}
+ .saveBar{position:sticky;bottom:-20px;background:var(--panel);padding:12px 0;border-top:1px solid var(--line)}
+ @media(max-width:540px){#photoOrder>div{grid-template-columns:24px 1fr repeat(3,auto)}#photoOrder input{grid-row:2;grid-column:1/-1}}
+</style>

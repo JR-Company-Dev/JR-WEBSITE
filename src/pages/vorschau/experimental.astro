@@ -12,6 +12,13 @@ const studies=['alve','siegelring','ornament'].map(slug=>projects.find(p=>p.slug
    <small><Copy pair={['Raum 01 · Formstudien','Room 01 · Form studies']}/></small>
   </div>
   <div class="viewport">
+   <div class="viewTools">
+    <button id="front"><Copy pair={['Front','Front']}/></button>
+    <button id="side"><Copy pair={['Seite','Side']}/></button>
+    <button id="above"><Copy pair={['Oben','Top']}/></button>
+    <button id="roomSize" aria-pressed="false"><Copy pair={['Vollbild','Full screen']}/></button>
+   </div>
+   <div class="direct">{studies.map((p,i)=><a hidden href={projectUrl(p.slug)}><Copy pair={p.title}/> ↗</a>)}</div>
    <canvas id="space" tabindex="0" aria-label="3D" aria-describedby="instructions"></canvas>
    <div class="camera">
     <button id="minus" aria-label="Zoom −">−</button>
@@ -19,7 +26,7 @@ const studies=['alve','siegelring','ornament'].map(slug=>projects.find(p=>p.slug
     <button id="plus" aria-label="Zoom +">+</button>
     <button id="origin"><Copy pair={['Übersicht','Overview']}/></button>
    </div>
-   <div id="instructions"><Copy pair={['Ziehen zum Drehen · Mausrad oder ± zum Zoomen','Drag to rotate · Scroll or use ± to zoom']}/></div>
+   <div id="instructions"><Copy pair={['Ziehen zum Drehen · ⇧ + Ziehen zum Verschieben · ± Zoom','Drag to rotate · Shift + drag to pan · ± Zoom']}/></div>
   </div>
   <div class="specimens">
    {studies.map((p,i)=><div class="specimen">
@@ -27,6 +34,9 @@ const studies=['alve','siegelring','ornament'].map(slug=>projects.find(p=>p.slug
     <a href={projectUrl(p.slug)}><Copy pair={['Projekt','Project']}/> ↗</a>
    </div>)}
   </div>
+  <details class="help"><summary><Copy pair={['Steuerung','Controls']}/></summary>
+  <p><Copy pair={['1–3 wählt ein Objekt. Die Pfeiltasten drehen die Ansicht. Ziehe mit zwei Fingern zum Verschieben oder ziehe sie auseinander zum Zoomen. Enter öffnet das ausgewählte Projekt. Escape kehrt zur Übersicht zurück.','Press 1–3 to select an object. Use the arrow keys to rotate. Drag with two fingers to pan or pinch to zoom. Enter opens the selected project. Escape returns to the overview.']}/></p>
+  </details>
   <p class="lab-note"><Copy pair={['Interaktive Studie mit geometrischen Platzhaltern.','Interactive study using placeholder geometry.']}/></p>
  </section>
  <script>import '../../scripts/space'</script>

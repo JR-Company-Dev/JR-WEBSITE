@@ -8,6 +8,35 @@ const zoomReadout=document.querySelector('#zoom')!
 const {sin,cos,min,max}=Math
 const clamp=(v:number,lo:number,hi:number)=>min(hi,max(lo,v))
 let width=0,height=0,zoom=1,yaw=.22,pitch=.38,focus=-1,frame=0
+let panX=0,panY=0
+const views=[...document.querySelectorAll<HTMLAnchorElement>('.direct a')]
+const room=canvas.parentElement!
+const roomSize=document.querySelector<HTMLButtonElement>('#roomSize')!
+const pointers=new Map<number,[number,number]>()
+function pan(x:number,y:number){
+ panX=clamp(panX+x,-width*.4,width*.4)
+ panY=clamp(panY+y,-height*.35,height*.35)
+ update()
+}
+function resizeRoom(){
+ const large=room.classList.toggle('large')
+ roomSize.setAttribute('aria-pressed',String(large))
+ document.documentElement.classList.toggle('room-open',large)
+ for(const node of document.querySelectorAll<HTMLElement>('header,footer,.lab>:not(.viewport),.skip'))node.inert=large
+ if(large)canvas.focus({preventScroll:true})
+ else roomSize.focus({preventScroll:true})
+}
+roomSize.onclick=resizeRoom
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&room.classList.contains('large')){e.preventDefault();resizeRoom()}
+ else if(e.key==='Escape'&&room.contains(document.activeElement)){select(-1);canvas.focus({preventScroll:true})}
+},true)
+for(const [id,x,y] of [['front',0,0],['side',Math.PI/2,0],['above',0,Math.PI/2]] as const){
+ document.getElementById(id)!.onclick=()=>{
+  if(focus<0)select(0)
+  yaw=x;pitch=y;panX=panY=0;update()
+ }
+}
 let hitAreas:{x:number,y:number,r:number,i:number}[]=[]
 const metal=Array.from({length:256},(_,i)=>'rgb('+i+','+i+','+min(255,Math.round(i*1.025))+')')
 function shade(a:Point,b:Point,c:Point,finish:number){
@@ -32,7 +61,7 @@ function render(){
  }
  function project([x,y,z]:Point):Point{
   const k=scale*12/(12-z)
-  return [width/2+k*x,height*.48+3-k*y,z]
+  return [width/2+panX+k*x,height*.48+3+panY-k*y,z]
  }
  function draw(mesh:Mesh,offset:number){
   const vertices=mesh.vertices.map(([x,y,z])=>rotate(x+offset,y,z))
@@ -117,6 +146,8 @@ function resize(){
 }
 new ResizeObserver(resize).observe(canvas)
 function select(i:number){
+ panX=panY=0
+ views.forEach((v,n)=>v.hidden=n!==i)
  focus=i;zoom=1;yaw=i===1?-.46:.22;pitch=i===1?.59:.38
  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
  canvas.dataset.selection=String(i)
@@ -125,7 +156,7 @@ function select(i:number){
 function orbit(dx:number,dy:number){
  yaw+=dx
  if(focus<0)yaw=clamp(yaw,-.66,.66)
- pitch=clamp(pitch+dy,.11,1.23)
+ pitch=clamp(pitch+dy,0,Math.PI/2)
  update()
 }
 function magnify(delta:number){
@@ -149,19 +180,32 @@ plus.onclick=()=>magnify(.1)
 minus.onclick=()=>magnify(-.1)
 let drag:{x:number,y:number,id:number,distance:number}|undefined
 canvas.onpointerdown=e=>{
- if(drag||e.button!==0)return
+ if(e.button!==0||pointers.size>=2)return
+ pointers.set(e.pointerId,[e.clientX,e.clientY])
  canvas.setPointerCapture(e.pointerId)
+ if(pointers.size===2){drag=undefined;return}
  drag={x:e.clientX,y:e.clientY,id:e.pointerId,distance:0}
 }
 canvas.onpointermove=e=>{
+ const old=pointers.get(e.pointerId)
+ if(!old)return
+ pointers.set(e.pointerId,[e.clientX,e.clientY])
+ if(pointers.size===2){
+  const [,other]=[...pointers].find(([id])=>id!==e.pointerId)!
+  const d=Math.hypot(old[0]-other[0],old[1]-other[1])
+  if(d>10)magnify(zoom*(Math.hypot(e.clientX-other[0],e.clientY-other[1])/d-1))
+  pan((e.clientX-old[0])/2,(e.clientY-old[1])/2)
+  return
+ }
  if(!drag||drag.id!==e.pointerId)return
  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
  drag.distance+=Math.hypot(dx,dy)
  drag.x=e.clientX;drag.y=e.clientY
- if(drag.distance>5)orbit(dx/(focus<0?260:115),dy/225)
+ if(drag.distance>5)e.shiftKey?pan(dx,dy):orbit(dx/(focus<0?260:115),dy/225)
 }
-canvas.onlostpointercapture=canvas.onpointercancel=()=>{drag=undefined}
+canvas.onlostpointercapture=canvas.onpointercancel=e=>{pointers.delete(e.pointerId);if(drag?.id===e.pointerId)drag=undefined}
 canvas.onpointerup=e=>{
+ pointers.delete(e.pointerId)
  if(!drag||drag.id!==e.pointerId)return
  if(drag.distance<=5){
   const rect=canvas.getBoundingClientRect()
@@ -171,7 +215,9 @@ canvas.onpointerup=e=>{
  drag=undefined
 }
 canvas.onkeydown=e=>{
+ if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey)return
  switch(e.key){
+  case 'Enter':if(focus>=0)views[focus].click();break
   case 'ArrowLeft': orbit(-.12,0);break
   case 'ArrowRight': orbit(.12,0);break
   case 'ArrowUp': orbit(0,.1);break

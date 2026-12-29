@@ -1,0 +1,55 @@
+---
+import Brand from './Brand.astro'
+import Copy from './Copy.astro'
+// The optional silent Blender film and end card replace the timing study independently.
+const {film='',endcard=''}=Astro.props
+---
+<button class="emblem" id="introPlay" aria-haspopup="dialog"><Brand/><small>▶ <Copy pair={film?['Intro ansehen','Watch intro']:['Intro · Bewegungsstudie','Intro · Motion study']}/></small></button>
+<dialog id="intro" aria-label="JR Intro">
+ <div class="screen">
+  {film&&<video muted playsinline preload="none" src={film}/>}
+  <div class="sequence"><Brand/></div>
+  <div class="end">{endcard?<img src={endcard} alt="Josua Rahn"/>:<span>Josua Rahn</span>}</div>
+  <form method="dialog"><button autofocus><Copy pair={['Schließen','Close']}/> ×</button></form>
+  <button id="again">↻ <Copy pair={['Wiederholen','Replay']}/></button>
+ </div>
+</dialog>
+<script>
+ const intro=document.querySelector<HTMLDialogElement>('#intro')!
+ const film=intro.querySelector('video')
+ const show=()=>{
+  if(!intro.open)return
+  intro.dataset.phase='end'
+  if(film)film.pause()
+ }
+ function play(){
+  if(document.documentElement.dataset.motion==='reduce'){show();return}
+  if(film){intro.dataset.phase='video';film.currentTime=0;film.play().catch(show)}
+  else{intro.dataset.phase='start';void intro.offsetHeight;intro.dataset.phase='study'}
+ }
+ if(film){film.onended=show;film.onerror=show}
+ intro.querySelector('.sequence')!.addEventListener('animationend',show)
+ document.querySelector<HTMLButtonElement>('#introPlay')!.onclick=()=>{intro.showModal();play()}
+ document.querySelector<HTMLButtonElement>('#again')!.onclick=play
+ intro.onclose=()=>{film?.pause();intro.dataset.phase=''}
+ document.addEventListener('jr-motion',()=>{if(intro.open&&document.documentElement.dataset.motion==='reduce')show()})
+</script>
+<style>
+ #introPlay{position:relative;width:100%;padding-bottom:32px}
+ #introPlay small{position:absolute;bottom:0;left:0;width:100%;text-align:center}
+ #intro{inset:0;max-width:none;max-height:none;width:100%;height:100dvh;border:0;padding:0;background:var(--blue);color:var(--white)}
+ :global(html:has(#intro[open])){overflow:hidden}
+ .screen{height:100%;display:grid;place-items:center;overflow:hidden;perspective:1000px}
+ .screen>*{grid-area:1/1}
+ form,#again{position:absolute;right:var(--pad);top:3svh;z-index:2}
+ #again{top:auto;bottom:4svh}
+ button{min-height:44px}
+ .sequence,.end,video,#again{display:none}
+ .sequence{width:50vmin;height:50vmin;color:var(--yellow)}
+ .end{font:12vw/1 var(--display);letter-spacing:-.06em}
+ video,img{width:100%;height:100dvh;object-fit:contain}
+ [data-phase=study] .sequence{display:block;animation:mark-in 2.4s var(--settle) both}
+ [data-phase=video] video,[data-phase=end] .end,[data-phase=end] #again{display:block}
+ :global(html[data-motion=reduce]) #again{display:none}
+ @keyframes mark-in{0%{opacity:0;transform:translate3d(0,20vh,-400px) rotateY(-65deg)}55%,82%{opacity:1;transform:none}100%{opacity:0;transform:translateZ(220px)}}
+</style>

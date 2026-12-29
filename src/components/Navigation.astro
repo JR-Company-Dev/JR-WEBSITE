@@ -18,6 +18,14 @@ import Brand from './Brand.astro'
  const links=document.querySelector('nav')!
  const lang=document.querySelector('#language')!
  const mode=document.querySelector('.mode')!
+ document.addEventListener('focusin',e=>{
+  if(e.target!==menu&&!links.contains(e.target as Node))expand(false)
+ })
+ menu.addEventListener('keydown',e=>{
+  if(e.key==='Tab'&&!e.shiftKey&&links.classList.contains('open')){
+   e.preventDefault();links.querySelector('a')?.focus()
+  }
+ })
  function expand(open:boolean){
    menu.setAttribute('aria-expanded',String(open))
    links.classList.toggle('open',open)
@@ -31,6 +39,7 @@ import Brand from './Brand.astro'
  function setLanguage(en:boolean){
    const code=en?'en':'de'
    document.documentElement.lang=code
+   menu.textContent=en?'Menu':'Menü'
    document.querySelectorAll<HTMLElement>('[data-de]').forEach(node=>node.textContent=node.dataset[code]!)
    lang.textContent=en?'DE':'EN'
    lang.setAttribute('aria-label',en?'Auf Deutsch wechseln':'Switch to English')

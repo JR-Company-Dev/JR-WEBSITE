@@ -1,14 +1,16 @@
 ---
 import Preview from '../../../layouts/Preview.astro'
 import Copy from '../../../components/Copy.astro'
-import Artwork from '../../../components/Artwork.astro'
+
 import {offerings} from '../../../data/sections'
 import {projects,projectUrl} from '../../../data/portfolio'
 export function getStaticPaths(){
  return offerings.map((item,i)=>({params:{slug:item.slug},props:{item,next:offerings[(i+1)%offerings.length],i}}))
 }
 const {item,next,i}=Astro.props
-const references=projects.filter(p=>p.categories.includes(item.title))
+const primary=['angels-and-ornaments','monimos','grimani-capsule-collection','monimos'][i]
+const references=projects.filter(p=>p.categories.includes(item.title)).sort((a,b)=>Number(b.slug===primary)-Number(a.slug===primary))
+const lead=references[0]
 ---
 <Preview title={[item.title,item.title]}>
  <article class="frame service">
@@ -16,11 +18,26 @@ const references=projects.filter(p=>p.categories.includes(item.title))
   <div class="spread">
    <div><small><Copy pair={['Leistung · Entwurf','Service · Draft']}/></small>
     <h1>{item.title}</h1><p><Copy pair={item.focus}/></p></div>
-   <Artwork index={item.art}/>
+   {lead&&<a class="service-lead" href={projectUrl(lead.slug)}>
+    <img src={lead.poster} alt="" style={'view-transition-name:jr-'+lead.slug} fetchpriority="high"/>
+    <span class="row"><span>{lead.name}</span><span>↗</span></span>
+   </a>}
   </div>
   <div class="steps">{item.stages.map((stage,n)=><div><small>0{n+1}</small><h2><Copy pair={stage}/></h2></div>)}</div>
-  {references.map(ref=><a class="row all-work" href={projectUrl(ref.slug)}><Copy pair={['Projekt','Project']}/><span><Copy pair={ref.title}/> ↗</span></a>)}
+  <div class="refs">{references.slice(1).map(ref=><a href={projectUrl(ref.slug)}><img src={ref.poster} loading="lazy" alt="" style={'view-transition-name:jr-'+ref.slug}/><span class="row"><span>{ref.name}</span><span>↗</span></span></a>)}</div>
+  {i===0&&<a class="row all-work" href="/vorschau/experimental/">Experimental <span>↗</span></a>}
+  <a class="row all-work" href={'mailto:mail@josuarahn.com?subject='+encodeURIComponent(item.title)}><Copy pair={['Projekt anfragen','Enquire about a project']}/><span>↗</span></a>
   <a class="row all-work" href="/vorschau/#contact"><Copy pair={['Kontakt','Contact']}/><span>↗</span></a>
   <a class="row next" href={next.url}><small><Copy pair={['Weitere Leistung','Next service']}/></small><span>{next.title} →</span></a>
  </article>
 </Preview>
+
+<style>
+ .service-lead,.refs a{display:block;min-width:0}
+ .service-lead img,.refs img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+ .service-lead .row,.refs .row{padding-block:1em}
+ .refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:2vw;padding-bottom:3vw}
+ .service .spread>*{min-width:0}
+ .service .spread h1{overflow-wrap:anywhere;font-size:clamp(36px,6.6vw,150px)}
+ @media(max-width:760px){.service .spread h1{font-size:12vw}}
+</style>

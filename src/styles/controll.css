@@ -160,3 +160,11 @@ summary{cursor:pointer;color:var(--sub);font-size:12px}
  #postList{max-height:18dvh}
  #postEditor{max-height:52dvh;padding:0 10px 10px}
 }
+#layoutLab{display:block;width:100%;margin-bottom:10px}
+#duration{width:100%;margin-top:5px}
+#editContent{margin:12px 0}
+#projects .projectBody{align-items:start}
+#projectDetails{max-height:60dvh;overflow:auto}
+#projectDetails>a{display:inline-block;margin:4px}
+#timeline .line{flex-wrap:wrap}
+@media(max-width:680px){#projectDetails{max-height:none}}

@@ -1,13 +1,14 @@
+import {openContent,localPhoto,type Content} from './content'
 import {offerings} from '../data/sections'
 import {setupPosts,coverUses} from './posts'
 import {samples,projects,projectUrl,services} from '../data/portfolio'
 import {media,setupMedia,importFiles} from './media'
-type Pose=[number,number,number,number,number]
+type Pose=number[]
 type Points=[number,number,number,number]
 type Track={curve:number,keys:Record<number,Pose>,points?:Points}
 type Layer=Track & {kind:'title'|'text'|'asset',text:string[],art:number,coverSlug?:string,mobile?:Track}
-type Project={title:string[],category:string,year:string,ready:boolean,targets:string[],example?:number,sourceSlug?:string}
-type Scene={project?:Project,palette:number,layers:Layer[]}
+type Project={content?:Content,title:string[],category:string,year:string,ready:boolean,targets:string[],example?:number,sourceSlug?:string}
+type Scene={duration?:number,project?:Project,palette:number,layers:Layer[]}
 const get=<T extends HTMLElement=HTMLButtonElement>(id:string)=>document.getElementById(id) as T
 const select=(id:string)=>get<HTMLSelectElement>(id)
 const board=get('board'), bin=get('bin'), seek=get<HTMLInputElement>('seek'), copy=get<HTMLTextAreaElement>('copy')
@@ -36,7 +37,7 @@ function initial(p?:Project):Scene{
  return {project:p,palette:!p?0:p.example===0?2:1,layers}
 }
 const key='jr-controll-draft-v3'
-let migrated=false
+let migrated=false,canSave=true
 let scenes:Scene[]=[initial(),...samples.map((sample,i)=>initial({
  title:[...sample.title],category:sample.service,year:String(sample.year),
  ready:true,targets:[...(sample.featured?['collection']:[]),'archive','experimental',
@@ -70,7 +71,8 @@ try{
    })
   }
  }
-}catch{}
+ else canSave=false
+}catch{canSave=false}
 if(!migrated){
  const imports=projects.map(p=>initial({
   sourceSlug:p.slug,title:[...p.title],category:p.service,year:'',ready:true,
@@ -98,9 +100,10 @@ function remember(){
 function status(text:string){get('status').textContent=text;if(get<HTMLDialogElement>('projects').open)get('projectNote').textContent=text}
 function save(){
  try{
+  if(!canSave)throw Error()
   localStorage.setItem(key,JSON.stringify(scenes))
   status('Lokal gespeichert')
- }catch{status('Speichern nicht möglich')}
+ }catch{status(canSave?'Lokaler Speicher nicht verfügbar oder voll':'Vorhandener Entwurf nicht lesbar · Speichern gesperrt')}
  get('undo').disabled=!undo.length;get('redo').disabled=!redo.length
 }
 function restore(from:string[],to:string[]){
@@ -140,20 +143,24 @@ function ease(t:number,anim:Track){
  }
  return cubic((lo+hi)/2,y1,y2)
 }
+// Earlier drafts have five coordinates. Expand only in memory while reading.
+const expandPose=(p:Pose)=>[...p,...Array(Math.max(0,8-p.length)).fill(0)]
 function pose(layer:Layer):Pose{
  const l=track(layer)
  const keys=Object.keys(l.keys).map(Number).sort((a,b)=>a-b)
  const end=keys.find(k=>k>=time)
- if(end===undefined)return [...l.keys[keys[keys.length-1]]]
- if(end===time)return [...l.keys[end]]
+ if(end===undefined)return expandPose(l.keys[keys[keys.length-1]])
+ if(end===time)return expandPose(l.keys[end])
  const start=keys[keys.indexOf(end)-1],t=ease((time-start)/(end-start),l)
- return l.keys[start].map((v,i)=>v+(l.keys[end][i]-v)*t) as Pose
+ const last=expandPose(l.keys[end])
+ return expandPose(l.keys[start]).map((v,i)=>v+(last[i]-v)*t)
 }
 function fit(){
  const box=board.parentElement!
  const available=box.clientWidth-40,height=box.clientHeight-40
  const ratio=phone?390/844:1.6
  const width=Math.min(available,height*ratio)
+ board.style.perspective=width*1.2+'px'
  board.style.width=width+'px';board.style.height=width/ratio+'px'
  get('size').textContent=phone?'390 × 844':'1440 × 900'
 }
@@ -161,15 +168,24 @@ new ResizeObserver(fit).observe(board.parentElement!)
 function paint(){
  scene().layers.forEach((l,i)=>{
   const el=board.children[i] as HTMLElement
-  const [x,y,size,angle,alpha]=pose(l)
-  Object.assign(el.style,{left:x+'%',top:y+'%',transform:'translate(-50%,-50%) rotate('+angle+'deg) scale('+size/100+')',opacity:String(alpha/100)})
+  const [x,y,size,angle,alpha,rx,ry,z]=pose(l)
+  Object.assign(el.style,{left:x+'%',top:y+'%',transform:'translate(-50%,-50%) translateZ('+z+'cqw) rotateX('+rx+'deg) rotateY('+ry+'deg) rotate('+angle+'deg) scale('+size/100+')',opacity:String(alpha/100)})
   el.classList.toggle('active',i===active&&!frame)
  })
  pose(current()).forEach((value,i)=>fields[i].value=String(Math.round(value*10)/10))
  seek.value=String(time);get('time').textContent=time+' %'
+ get('prevKey').disabled=neighboring(-1)===undefined
+ get('nextKey').disabled=neighboring(1)===undefined
  get('key').disabled=!!track().keys[time]
  get('unkey').disabled=!time||!track().keys[time]
  get('poseInfo').textContent=motion?(track().keys[time]?'Keyframe bei '+time+' %':'Änderungen setzen einen Keyframe.'):'Ausgangsposition bei 0 %'
+}
+function neighboring(direction:number){
+ const times=Object.keys(track().keys).map(Number).sort((a,b)=>direction*(a-b))
+ return times.find(t=>direction*(t-time)>0)
+}
+for(const [id,direction] of [['prevKey',-1],['nextKey',1]] as const)get(id).onclick=()=>{
+ stop();time=neighboring(direction)??time;paint()
 }
 function timeline(){
  const keys=get('keys')
@@ -246,6 +262,7 @@ function inspector(){
 }
 function render(){
  updateModules()
+ get<HTMLInputElement>('duration').value=String(scene().duration??4)
  select('palette').selectedIndex=scene().palette
  const [bg,ink,accent]=palette[scene().palette]
  board.style.background=bg;board.style.color=ink
@@ -304,6 +321,26 @@ function insert(l:Layer){
  if(scene().layers.length>=32){status('Maximal 32 Ebenen');return}
  edit(()=>{active=scene().layers.push(l)-1})
 }
+get('duplicate').onclick=()=>{
+ const clone=structuredClone(current())
+ if(clone.kind==='title')clone.kind='text'
+ for(const t of [clone,clone.mobile])if(t)for(const p of Object.values(t.keys)){
+  p[0]+=p[0]>95?-4:4;p[1]+=p[1]>95?-4:4
+ }
+ insert(clone)
+}
+get('duration').onchange=()=>{
+ const value=get<HTMLInputElement>('duration').valueAsNumber
+ if(!Number.isFinite(value)){render();return}
+ edit(()=>scene().duration=clamp(value,.5,60))
+}
+board.parentElement!.addEventListener('wheel',e=>{
+ if(!preview||!motion||e.ctrlKey||e.metaKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return
+ const delta=Math.sign(e.deltaY)*Math.max(1,Math.round(Math.abs(e.deltaY)*(e.deltaMode===0?.1:1)))
+ const next=clamp(time+delta,0,100)
+ if(next===time)return
+ e.preventDefault();stop();time=next;paint()
+},{passive:false})
 get('add').onclick=()=>insert(layer('text',['Neuer Text','New text'],50,75))
 get('remove').onclick=()=>edit(()=>{scene().layers.splice(active,1);active=Math.max(0,active-1)})
 function move(by:number){edit(()=>{const list=scene().layers;const l=list.splice(active,1)[0];active+=by;list.splice(active,0,l)})}
@@ -355,10 +392,11 @@ function stop(){cancelAnimationFrame(frame);frame=0;get('play').textContent='▶
 get('play').onclick=()=>{
  if(frame){stop();paint();return}
  if(time===100)time=0
- const start=performance.now()-time*40
+ const interval=(scene().duration??4)*10
+ const start=performance.now()-time*interval
  get('play').textContent='Ⅱ Pause'
  function tick(now:number){
-  time=clamp(Math.round((now-start)/40),0,100)
+  time=clamp(Math.round((now-start)/interval),0,100)
   if(time===100)stop()
   else frame=requestAnimationFrame(tick)
   paint()
@@ -388,7 +426,12 @@ pair('standard','motion',value=>{
  paint()
 })
 pair('desktop','phone',value=>{stop();phone=value;inspector();fit()})
-get('theme').onclick=()=>document.documentElement.classList.toggle('light')
+try{document.documentElement.classList.toggle('light',localStorage.getItem('jr-controll-theme')==='light')}catch{}
+get('layoutLab').addEventListener('click',stop)
+get('theme').onclick=()=>{
+ const light=document.documentElement.classList.toggle('light')
+ try{localStorage.setItem('jr-controll-theme',light?'light':'dark')}catch{}
+}
 get('preview').onclick=()=>{
  preview=!preview
  document.body.classList.toggle('preview',preview)
@@ -397,8 +440,10 @@ get('preview').onclick=()=>{
  render()
 }
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&preview)get('preview').click()
- if(document.querySelector('dialog[open]')||preview||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return
+ if(e.key==='Escape'&&preview&&!document.querySelector('dialog[open]'))get('preview').click()
+ if(document.querySelector('dialog[open]')||preview||e.target instanceof HTMLSelectElement||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='d'){e.preventDefault();get('duplicate').click()}
+ if(e.target===document.body&&motion&&e.key===' '){e.preventDefault();get('play').click()}
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();get(e.shiftKey?'redo':'undo').click()}
 })
 get('undo').disabled=get('redo').disabled=true
@@ -411,14 +456,14 @@ setupMedia({
   for(const stack of [undo,redo]){
    for(let i=stack.length-1;i>=0;i--){
     const previous:Scene[]=JSON.parse(stack[i]).scenes
-    if(previous.some(s=>s.layers.some(l=>l.art===id)))stack.splice(i,1)
+    if(previous.some(s=>localPhoto(s.project,id)||s.layers.some(l=>l.art===id)))stack.splice(i,1)
    }
   }
   get('undo').disabled=!undo.length;get('redo').disabled=!redo.length
  },
  place:id=>insert(layer('asset',[],50,50,id)),
- uses:id=>scenes.flatMap((s,i)=>s.layers.some(l=>l.art===id)?[select('module').options[i].text]:[]).concat(coverUses(id))
-}).finally(()=>{main.inert=false;render()})
+ uses:id=>scenes.flatMap((s,i)=>localPhoto(s.project,id)||s.layers.some(l=>l.art===id)?[select('module').options[i].text]:[]).concat(coverUses(id))
+}).finally(()=>{main.inert=false;render();if(!canSave)status('Vorhandener Entwurf nicht lesbar · Speichern gesperrt')})
 
 // The hero always stays at index zero. Project metadata travels with the scene.
 const manager=get<HTMLDialogElement>('projects')
@@ -491,6 +536,16 @@ group.onchange=search.oninput=showProjects
 function changeProject(fn:()=>void){
  edit(()=>{fn();showProjects()})
  get('projectList').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'nearest'})
+}
+get('editContent').onclick=()=>{
+ const project=scenes[chosen].project!
+ openContent(project,value=>{
+  if(!canSave)return false
+  const working=scenes.map((s,i)=>i===chosen?{...s,project:{...project,content:value}}:s)
+  try{localStorage.setItem(key,JSON.stringify(working))}catch{return false}
+  changeProject(()=>project.content=value)
+  return true
+ })
 }
 get('createProject').onclick=()=>{
  clearFilters()

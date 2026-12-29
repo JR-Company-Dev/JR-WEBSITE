@@ -2,27 +2,52 @@
 import Preview from '../../layouts/Preview.astro'
 import Copy from '../../components/Copy.astro'
 import {articles,publication} from '../../data/sections'
+import {projects,projectUrl} from '../../data/portfolio'
 import Artwork from '../../components/Artwork.astro'
+const topics=['geschichte','kultur','symbolismus']
+const related=['grimani-capsule-collection','monimos','resurrection']
 ---
 <Preview title={['JR Editorial','JR Editorial']}>
  <section class="journal frame">
-  <div class="row"><small>Josua Rahn</small>{publication?<a href={publication}>Substack ↗</a>:<small><Copy pair={['Themenentwürfe','Proposed topics']}/></small>}</div>
+  <div class="row"><small>Josua Rahn</small>{publication?<a href={publication} rel="noopener">Substack ↗</a>:<small><Copy pair={['Themenentwürfe','Proposed topics']}/></small>}</div>
   <h1>JR Editorial</h1>
-  <div class="lead">
-   <Artwork index={2}/>
-   <div><small>01 / <Copy pair={articles[0].topic}/></small>
-    <h2><Copy pair={articles[0].title}/></h2>
-    <p><Copy pair={articles[0].intro}/></p>
-    {articles[0].url && <a href={articles[0].url}>Substack ↗</a>}
-   </div>
+  <div class="topics">
+   {articles.map((a,i)=><a href={'#topic-'+i}><small>0{i+1}</small> <Copy pair={a.topic}/> ↓</a>)}
   </div>
  </section>
- <div class="frame stories">
-  {articles.slice(1).map((article,i)=><article>
-   <small>0{i+2} / <Copy pair={article.topic}/></small>
-   <div><h2><Copy pair={article.title}/></h2><p><Copy pair={article.intro}/></p></div>
-   <div>{article.date && <time>{article.date}</time>} {article.minutes && <small>{article.minutes} min</small>}
-   {article.url?<a href={article.url}>Substack ↗</a>:<small><Copy pair={['Entwurf','Draft']}/></small>}</div>
-  </article>)}
+ <div class="frame issues">
+  {articles.map((a,i)=>{
+   const work=projects.find(p=>p.slug===related[i])
+   return <article id={'topic-'+i}>
+    <div class="visual-study"><Artwork index={[1,0,2][i]}/></div>
+    <div>
+     <small>0{i+1} / <Copy pair={a.topic}/> · {a.date?<time>{a.date}</time>:<Copy pair={['Entwurf','Draft']}/>}</small>
+     <h2><Copy pair={a.title}/></h2>
+     <p><Copy pair={a.intro}/></p>
+     {a.url&&<a href={a.url} rel="noopener"><Copy pair={['Auf Substack lesen','Read on Substack']}/> ↗</a>}
+     <details>
+      <summary><Copy pair={['Zum Thema','Explore the topic']}/></summary>
+      <a href={'/vorschau/philosophy/#'+topics[i]}>Philosophy · <Copy pair={a.topic}/> ↗</a>
+      {work&&<a href={projectUrl(work.slug)}><Copy pair={['Projekt','Project']}/> · {work.name} ↗</a>}
+     </details>
+    </div>
+   </article>
+  })}
  </div>
 </Preview>
+<style>
+ .journal h1{font-size:15.5vw}
+ .topics{display:flex;flex-wrap:wrap;gap:1em 4vw;padding:1.5em 0;border-top:1px solid}
+ .topics small{margin-right:.5em}
+ article{display:grid;grid-template-columns:37% 1fr;gap:6vw;padding:6vw 0;align-items:center;scroll-margin-top:68px}
+ article+article{border-top:1px solid}
+ .visual-study{height:clamp(170px,30vw,60vh);color:var(--editorial)}
+ .visual-study :global(svg){width:100%;height:100%}
+ h2{font-size:clamp(38px,6vw,125px);margin:.35em 0}
+ p{max-width:38ch;font:clamp(20px,2.1vw,46px)/1.25 var(--display);margin-bottom:1.4em}
+ details{margin-top:1.5em;border-top:1px solid}
+ summary,details a{display:block;cursor:pointer;padding:1em 0}
+ summary:after{content:'+';float:right}
+ details[open] summary:after{content:'−'}
+ @media(max-width:720px){article{grid-template-columns:1fr;padding-block:12vw}.topics{font-size:13px}.topics small{display:none}}
+</style>

@@ -121,10 +121,10 @@ export async function importFiles(list:FileList){
  notify(ok+' gespeichert'+(ok<incoming.length?' · '+(incoming.length-ok)+' fehlgeschlagen. Format und lokalen Speicher prüfen.':''))
 }
 let pick:((id:number)=>void)|undefined
-export function chooseCover(done:(id:number)=>void){
+export function chooseCover(done:(id:number)=>void,label='Als Titelbild'){
  pick=done
  search.value='';folder.value='*';kind.value='image';kind.disabled=true
- el('place').textContent='Als Titelbild'
+ el('place').textContent=label
  dialog.showModal();draw()
 }
 export async function setupMedia(actions:Hooks){
