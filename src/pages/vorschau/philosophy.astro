@@ -1,4 +1,5 @@
 ---
+import Brand from '../../components/Brand.astro'
 import PillarWork from '../../components/PillarWork.astro'
 import Preview from '../../layouts/Preview.astro'
 import Copy from '../../components/Copy.astro'
@@ -61,8 +62,13 @@ const roots=[
     <p><Copy pair={['Meine 3D-Arbeiten fertige ich selbst an. Im Designprozess verzichte ich auf KI. Haltung, Präzision und Wertigkeit kommen für mich dann zusammen, wenn man sieht, wofür ein Produkt steht, ohne dass ich es erklären muss.','I create my 3D work myself. I don’t use AI in my design process. For me, conviction, precision and quality come together when you can see what a product stands for without my having to explain it.']}/></p>
    </div>
   </section>
-  <section class="ph-end">
+  <section class="ph-end" id="jr">
+   <div class="ph-finale">
+    <div class="ph-sign" aria-hidden="true">
+     {pillars.map((_,i)=><div style={`clip-path:inset(0 ${Math.max(0,75-i*25-.15)}% 0 ${Math.max(0,i*25-.15)}%);--offset:${(i-1.5)*22}%`}><Brand/></div>)}
+    </div>
    <h2><Copy pair={['Aus den vier Säulen entsteht JR.','JR takes shape through these four pillars.']}/></h2>
+   </div>
    <div class="row"><a href="/vorschau/#pillars">← <Copy pair={['Zur Startseite','Home']}/></a><a href="/vorschau/#collection">Collection ↗</a></div>
   </section>
  </div>
@@ -102,7 +108,14 @@ const roots=[
  .ph-roots h3{font-size:clamp(26px,3vw,60px);margin-bottom:.55em}
  @media(max-width:860px){.ph-roots,.ph-craft{grid-template-columns:1fr;gap:2em}}
  .ph-end{padding:10vh 0 6vh}
- .ph-end h2{max-width:18ch;margin-bottom:1em}
+ .ph-finale{display:grid;justify-items:center;gap:5svh;margin-bottom:7svh;text-align:center}
+ .ph-end h2{max-width:18ch;font-size:clamp(34px,5.3vw,96px)}
+ .ph-sign{position:relative;width:min(42vw,24svh,360px);aspect-ratio:1808/2536;color:var(--yellow)}
+ .ph-sign>div{position:absolute;inset:0}
+ .ph-sign :global(.mark),.ph-sign :global(svg){display:block;width:100%;height:100%}
+ @media(prefers-reduced-motion:no-preference){
+  :global(html[data-motion=full]) .ph-sign>div{transform:translateX(calc(var(--offset) * var(--spread,0)))}
+ }
  @media(min-width:861px) and (prefers-reduced-motion:no-preference){
   :global(html[data-motion=full]) .ph-stage a div{transition:transform .65s var(--settle);transform:scale(.8) translateY(6%)}
   :global(html[data-motion=full]) .ph-stage a[aria-current] div{transform:scale(1)}
@@ -126,9 +139,12 @@ const roots=[
  const links=[...document.querySelectorAll<HTMLAnchorElement>('.ph-stage a')]
  const sections=[...document.querySelectorAll<HTMLElement>('.ph-copy section')]
  const stage=document.querySelector<HTMLElement>('.ph-stage')!
+ const sign=document.querySelector<HTMLElement>('.ph-sign')!
  let frame=0
  function sync(){
   frame=0
+  const spread=Math.min(1,Math.max(0,(sign.getBoundingClientRect().top/innerHeight-.37)/.54))
+  sign.style.setProperty('--spread',String(spread*spread*(3-2*spread)))
   const top=68+(matchMedia('(max-width:860px)').matches?stage.offsetHeight:0)
   const line=top+(innerHeight-top)*.48
   let active=0
