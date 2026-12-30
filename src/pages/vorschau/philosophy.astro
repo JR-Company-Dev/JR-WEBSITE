@@ -4,20 +4,34 @@ import Preview from '../../layouts/Preview.astro'
 import Copy from '../../components/Copy.astro'
 import {pillars,manifesto} from '../../data/portfolio'
 import {pillar} from '../../data/illustrations'
-const chapters=[
- ['geschichte','I','Eine Geschichte kann im Objekt selbst liegen. Manchmal führt sie mich zurück bis ins antike Griechenland oder nach Rom. Manchmal erzähle ich sie erst durch Licht, Bewegung und die Abfolge der Bilder.','Sometimes a story lies within the object. It might take me back to ancient Greece or Rome. Other times I tell it through light, movement and the sequence of images.'],
- ['kunst','II','Ein Bild aus der Romantik kann der Ausgangspunkt für eine Lichtstimmung sein. Mich interessiert, was von einem Gemälde bleibt, wenn ich seine Wirkung auf ein dreidimensionales Objekt übertrage.','A painting from the Romantic era can suggest how to light a scene. I want to know what remains of that painting when I translate its effect into a three-dimensional object.'],
- ['kultur','III','Mich beschäftigt, wie Menschen ihre Welt gestalten. Das zeigt sich in der Architektur und den Ornamenten des Mittleren Ostens ebenso wie in der Kleidung heutiger Subkulturen.','I am drawn to the ways people shape their world. I see it in the architecture and ornaments of the Middle East and in the clothes worn by contemporary subcultures.'],
- ['symbolismus','IV','Ein Zeichen auf einem Siegelring ist klein. Trotzdem kann es eine ganze Familiengeschichte tragen. Wenn ich ein Symbol weiterentwickle, frage ich mich, was erkennbar bleiben muss.','A mark on a signet ring is small, yet it can carry a whole family history. When I rework a symbol, I ask myself what has to remain recognisable.']
+const chapters:[string,string,string[],string[]][]=[
+ ['geschichte','I',
+  ['Ich fange mit der Hintergrundgeschichte des Objekts an. Manchmal führt sie mich bis ins antike Griechenland oder nach Rom. Manchmal entsteht die Geschichte erst durch die Reihenfolge der Bilder, die ich in einer Animation zeige.','I start with the story behind the object. Sometimes it takes me back to ancient Greece or Rome. Sometimes the story emerges from the order of the images in an animation.'],
+  ['Bei der Grimani Capsule Collection fing alles am Rand einer Buchseite an. Mich interessierten die Verzierungen, die flämische Buchmaler für Kardinal Domenico Grimani geschaffen hatten. Einige davon habe ich als ganze Formen in die Schmuckstücke übernommen. Von anderen ist nur eine Andeutung geblieben.','The Grimani Capsule Collection began in the margins of a book. I was drawn to the decorations Flemish illuminators made for Cardinal Domenico Grimani. I carried some of those shapes into the jewellery in full. Others survive as a hint.']],
+ ['kunst','II',
+  ['An der Malerei der Romantik interessiert mich, wie Licht die Stimmung einer ganzen Landschaft verändern kann. In 3D kann ich derselben Frage nachgehen. Was passiert mit einem Schmuckstück, wenn ich den Raum um es herum verdunkle?','What draws me to Romantic painting is how light can change the mood of an entire landscape. In 3D I can explore the same question. What happens to a piece of jewellery when I darken the space around it?'],
+  ['Für Angels and Ornaments wollte ich den Kontrast zwischen den schweren Schmuckstücken und den fein gearbeiteten Ornamenten zeigen. Ich habe sie auf Marmorstatuen in einer dunklen Kathedrale inszeniert. Der Blick kann von der Größe des Raums bis zu einer einzelnen Linie im Metall wandern.','For Angels and Ornaments I wanted to show the contrast between the weight of the jewellery and the delicacy of its ornament. I placed the pieces on marble statues in a dark cathedral. The eye can travel from the scale of the space down to a single line in the metal.']],
+ ['kultur','III',
+  ['Ich schaue mir an, wie Menschen ihre Welt gestalten. Mich interessieren die Muster, die Kleidung und die Architektur des Mittleren Ostens genauso wie die Subkulturen, die heute die Mode prägen. Manchmal finde ich den Ausgangspunkt für einen Entwurf auch in einem einzigen Wort.','I look at how people shape their world. I am as interested in the patterns, clothing and architecture of the Middle East as I am in the subcultures shaping fashion today. Sometimes a design begins with a single word.'],
+  ['Für MONIMOS war es das griechische Wort „μόνιμος“. Es bedeutet „beständig“. Für mich steckt darin eine Frage, die über die Form des Flakons hinausgeht. Was macht ein Produkt zu etwas, das man über Jahre behalten möchte?','For MONIMOS it was the Greek word “μόνιμος”, meaning lasting. For me it raises a question that goes beyond the shape of the flacon. What makes a product something you want to keep for years?']],
+ ['symbolismus','IV',
+  ['Schmuck war für mich immer mehr als ein Accessoire. Mit einem Anhänger kann ich nach außen tragen, was mir wichtig ist und woran ich glaube. Gerade weil ein Zeichen so klein sein kann, interessiert mich, wie viel es erzählen kann.','Jewellery has always been more than an accessory to me. A pendant can express what I value and what I believe. I am fascinated by how much a mark so small can say.'],
+  ['Bei Resurrection habe ich mich gefragt, welches Zeichen ich für die Auferstehung Jesu Christi tragen würde. Das Kreuz erzählt für mich einen anderen Moment dieser Geschichte. Also habe ich ein eigenes Symbol entworfen und es als Anhänger mit einer Infinity-Ball-Chain kombiniert.','For Resurrection I asked myself what symbol I would wear for the resurrection of Jesus Christ. To me the cross speaks of a different moment in that story. So I designed my own symbol and paired the pendant with an infinity ball chain.']]
+]
+const roots=[
+ [['Herkunft','Origins'],['Ich komme aus Ostfriesland. In den Farben von JR steckt ein Stück meiner Heimat. Gelb und Blau verbinden für mich die Farben Ostfrieslands und der Stadt Leer. Die Idee für das Zusammenspiel der Farben kommt aus der Heraldik.','I come from East Frisia. The colours of JR carry a piece of home. For me, yellow and blue bring together the colours of East Frisia and the town of Leer. Heraldry inspired the way I use them together.']],
+ [['Mother of Blue','Mother of Blue'],['Blau ist die Hauptfarbe von JR. Ich verbinde es mit Treue, Beständigkeit und Wahrheit. Der Saphir und die Weite des Himmels sind zwei Bilder für dieses Blau.','Blue is the primary colour of JR. I associate it with loyalty, constancy and truth. A sapphire and the expanse of the sky are two images for this blue.']],
+ [['Holy Yellow','Holy Yellow'],['Gelb steht für mich für Gold. Im Schmuck wird das, was die Farbe für mich ausdrückt, greifbar. Ich denke an das Licht auf einer goldenen Oberfläche und die Würde, die ein einzelnes Stück ausstrahlen kann. Auf gelbem Grund soll schon das Zeichen JR allein diese Präsenz haben.','Yellow stands for gold. In jewellery, what the colour means to me becomes tangible. I think of light falling on a gold surface and the dignity a single piece can convey. On a yellow ground, the JR mark alone should have that presence.']]
 ]
 ---
 <Preview title={['Philosophy','Philosophy']}>
  <div class="ph-world">
   <div class="ph-intro">
-   <div class="row"><small>JR / Philosophy</small><small><Copy pair={['Textentwurf','Draft copy']}/></small></div>
+   <div class="row"><small>JR / Philosophy</small><small lang="en">Details nobody knows.</small></div>
    <h1><Copy pair={['Vier Säulen','Four pillars']}/></h1>
    <p><Copy pair={manifesto[1]}/></p>
-   <p><Copy pair={['Ich fange mit der Hintergrundgeschichte des Objekts an. Was ist die Geschichte des Produkts? Warum hat es kulturelle Relevanz? Welche Symbolik trägt es nach außen? Wo ist der künstlerische Wert?', 'I start with the story behind the object. What is the product’s history? Why does it matter culturally? What symbolism does it convey? Where does its artistic value lie?']}/></p>
+   <p><Copy pair={['Wenn diese vier Säulen für mich klar sind, kann das Projekt beginnen.','Once these four pillars are clear to me, the project can begin.']}/></p>
+   <nav class="ph-index" aria-label="Philosophy">{chapters.map(([id,n],i)=><a href={'#'+id}>{n} · <Copy pair={pillars[i].name}/></a>)}<a href="#origin"><Copy pair={['Herkunft','Origins']}/></a><a href="#craft"><Copy pair={['Handwerk','Craft']}/></a></nav>
   </div>
   <div class="ph-grid">
    <div class="ph-stage">
@@ -26,15 +40,27 @@ const chapters=[
     </a>)}
    </div>
    <div class="ph-copy">
-    {chapters.map(([id,n,de,en],i)=><section id={id}>
+    {chapters.map(([id,n,idea,example],i)=><section id={id}>
      <small>{n} / IV</small>
      <h2><Copy pair={pillars[i].name}/></h2>
      <h3><Copy pair={pillars[i].question}/></h3>
-     <p><Copy pair={[de,en]}/></p>
+     <p><Copy pair={idea}/></p><p><Copy pair={example}/></p>
      <PillarWork index={i}/>
     </section>)}
    </div>
   </div>
+  <section id="origin" class="ph-notes">
+   <h2><Copy pair={['Die Farben meiner Heimat','The colours of home']}/></h2>
+   <div class="ph-roots">{roots.map(([title,copy])=><div><h3><Copy pair={title}/></h3><p><Copy pair={copy}/></p></div>)}</div>
+  </section>
+  <section id="craft" class="ph-notes">
+   <small><Copy pair={['Digitales Handwerk','Digital craftsmanship']}/></small>
+   <h2><Copy pair={manifesto[0]}/></h2>
+   <div class="ph-craft">
+    <p><Copy pair={['Ich entwerfe Schmuck in Blender und entwickle daraus Animationen. Die Animation soll einen Moment festhalten und dem Schmuckstück auf Augenhöhe begegnen. Deshalb entscheide ich beim Gestalten auch, wann ein Detail ins Licht tritt und wie lange es sichtbar bleibt.','I design jewellery in Blender and build animations around it. I want the animation to capture a moment and stand alongside the piece as an equal. That means deciding when a detail comes into the light and how long it stays visible.']}/></p>
+    <p><Copy pair={['Meine 3D-Arbeiten fertige ich selbst an. Im Designprozess verzichte ich auf KI. Haltung, Präzision und Wertigkeit kommen für mich dann zusammen, wenn man sieht, wofür ein Produkt steht, ohne dass ich es erklären muss.','I create my 3D work myself. I don’t use AI in my design process. For me, conviction, precision and quality come together when you can see what a product stands for without my having to explain it.']}/></p>
+   </div>
+  </section>
   <section class="ph-end">
    <h2><Copy pair={['Aus den vier Säulen entsteht JR.','JR takes shape through these four pillars.']}/></h2>
    <div class="row"><a href="/vorschau/#pillars">← <Copy pair={['Zur Startseite','Home']}/></a><a href="/vorschau/#collection">Collection ↗</a></div>
@@ -65,6 +91,16 @@ const chapters=[
   :global(html[data-motion=full]) .ph-copy section.ahead :global(.example img){clip-path:inset(0 100% 0 0)}
   .ph-copy section:not(.ahead) :global(.example img),.ph-copy section.ahead:focus-within :global(.example img){clip-path:inset(0)}
  }
+ .ph-world p+p{margin-top:1em}
+ .ph-index{display:flex;flex-wrap:wrap;gap:1em 2em;margin-top:3em;color:var(--yellow)}
+ .ph-notes{padding:9svh 0;border-block-start:1px solid #ffffff66;scroll-margin-top:68px}
+ .ph-notes h2{max-width:20ch;font-size:clamp(36px,6vw,112px);margin:.35em 0 .85em}
+ .ph-roots,.ph-craft{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw}
+ .ph-craft{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ph-world .ph-craft p{margin:0}
+ .ph-roots h3,.ph-notes small{color:var(--yellow)}
+ .ph-roots h3{font-size:clamp(26px,3vw,60px);margin-bottom:.55em}
+ @media(max-width:860px){.ph-roots,.ph-craft{grid-template-columns:1fr;gap:2em}}
  .ph-end{padding:10vh 0 6vh}
  .ph-end h2{max-width:18ch;margin-bottom:1em}
  @media(min-width:861px) and (prefers-reduced-motion:no-preference){
