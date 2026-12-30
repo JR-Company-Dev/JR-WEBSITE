@@ -4,7 +4,7 @@ import Brand from './Brand.astro'
 import Copy from './Copy.astro'
 const site='https://josuarahn.com/'
 const email:string='mail@josuarahn.com'
-const roles=['Motion- und Produktdesigner','Motion & Product Designer']
+const roles=['3D Motion Artist und Product Designer','3D Motion Artist and Product Designer']
 const cards=roles.map(role=>'data:text/vcard;charset=utf-8,'+encodeURIComponent([
  'BEGIN:VCARD','VERSION:3.0','N:Rahn;Josua;;;','FN:Josua Rahn','TITLE:'+role,
  ...(email?['EMAIL;TYPE=WORK,INTERNET:'+email]:[]),'URL:'+site,'END:VCARD',''
@@ -14,7 +14,14 @@ const cards=roles.map(role=>'data:text/vcard;charset=utf-8,'+encodeURIComponent(
  <small>04 / About</small>
  <div>
   <h2>Josua Rahn</h2>
-  <p class="intro"><Copy pair={['Ich verbinde 3D Motion, Product Design und Schmuckdesign zu visuellen Konzepten mit Charakter, Präzision und Tiefe.','I combine 3D motion, product design and jewellery design to create visual concepts with character, precision and depth.']}/></p>
+  <p class="intro"><Copy pair={['Ich bin Josua Rahn, 3D Motion Artist und Product Designer.','I’m Josua Rahn, a 3D motion artist and product designer.']}/></p>
+  <div class="story">
+   <h3><Copy pair={['Wie alles begann','How it started']}/></h3>
+   <p><Copy pair={['Mit 13 machte ich in FL Studio Beats für mich selbst und lud sie auf SoundCloud hoch. Mit 14 begann ich, eigene Kollektionen zu entwerfen und zu nähen. Zeitgleich kamen Fotografie und Videoschnitt dazu.','At 13, I made beats for myself in FL Studio and uploaded them to SoundCloud. At 14, I started designing and sewing my own collections. Around the same time, I got into photography and video editing.']}/></p>
+   <p><Copy pair={['Schmuck war für mich immer mehr als ein Accessoire. Er trägt Werte und Glauben nach außen. Ich begann, in Blender Schmuck zu entwerfen und daraus Animationen zu schaffen. Sie sollen Momente festhalten und dem Produkt auf Augenhöhe begegnen.','For me, jewellery has always been more than an accessory. It gives visible form to values and faith. I began designing jewellery in Blender and animating it. I want each animation to capture a moment and stand alongside the piece as an equal.']}/></p>
+   <h3><Copy pair={['Digitales Handwerk','Digital craftsmanship']}/></h3>
+   <p><Copy pair={['Meine 3D-Arbeiten fertige ich persönlich in Blender an. Im Designprozess verzichte ich auf KI.','I make my 3D work myself in Blender. I don’t use AI in my design process.']}/></p>
+  </div>
   <Vocabulary/>
   <div class="more"><a href="/vorschau/philosophy/">Philosophy ↗</a><a href="/vorschau/archive/">Archive ↗</a><a href="#contact">Contact ↓</a></div>
  </div>
@@ -79,6 +86,7 @@ const cards=roles.map(role=>'data:text/vcard;charset=utf-8,'+encodeURIComponent(
 }
 </script>
 <style>
+ .story{max-width:60ch;margin:2.5rem 0;line-height:1.55}.story h3{margin:1.6em 0 .45em;font:400 clamp(24px,2.1vw,38px)/1.15 var(--display)}.story p+p{margin-top:1em}
  #about .intro{font:400 clamp(27px,3.1vw,64px)/1.13 var(--display);letter-spacing:-.03em;max-width:31ch;margin-top:1em}
  .story{max-width:52ch;font-size:clamp(16px,1.35vw,25px);line-height:1.55}
  .more,.actions{display:flex;flex-wrap:wrap;gap:12px 2em;margin-top:2em}
