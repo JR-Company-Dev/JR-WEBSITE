@@ -8,9 +8,9 @@ import {collection,projectUrl,manifesto,projects} from '../../data/portfolio'
 import {offerings} from '../../data/sections'
 const paths=[['Collection','#collection'],['Experimental','/vorschau/experimental/'],['Editorial','/vorschau/editorial/'],['About','#about'],['Philosophy','#pillars'],['Contact','#contact']]
 ---
-<Preview title={['Experience · Studie','Experience · Study']}>
+<Preview>
  <section id="home" class="opening">
-  <div class="cabinet">
+  <div class="cabinet" id="experience">
    <div class="signatureBlock">
     <h1>Josua Rahn</h1>
     <p><span lang="en">Details nobody knows.</span></p>
@@ -29,7 +29,7 @@ const paths=[['Collection','#collection'],['Experimental','/vorschau/experimenta
     </div>
    </div>
    <div class="base">
-    <small>JR / <Copy pair={['Studie','Study']}/> 01</small>
+    <small>JR / Experience</small>
     <button id="advance"><span><Copy pair={['Scrollen oder öffnen','Scroll or open']}/></span><span hidden><Copy pair={['Zurück zum Anfang','Back to start']}/></span> <b>↓</b></button>
     <a href="#collection">Collection ↓</a>
    </div>
@@ -43,7 +43,7 @@ const paths=[['Collection','#collection'],['Experimental','/vorschau/experimenta
  <section id="collection" class="works">
   <div class="row"><h2>Collection</h2><a href="/vorschau/archive/">Archive ↗</a></div>
   <div class="frames">
-   {collection.map((p,i)=><a class:list={['piece',{selected:!i}]} href={projectUrl(p.slug)}>
+   {collection.map((p,i)=><a id={'work-'+p.slug} class:list={['piece',{selected:!i}]} href={projectUrl(p.slug)}>
     <div class="window" style={'view-transition-name:jr-'+p.slug}><img loading="lazy" alt="" src={p.poster}/><b>↗</b></div>
     <span><small>0{i+1}</small> {p.name}</span>
    </a>)}
@@ -54,7 +54,7 @@ const paths=[['Collection','#collection'],['Experimental','/vorschau/experimenta
  <section id="philosophy"><small>Philosophy</small>
   <div><h2><Copy pair={manifesto[0]}/></h2><p><Copy pair={manifesto[1]}/></p><a href="/vorschau/philosophy/">Philosophy ↗</a></div>
  </section>
- <a class="editorialLink row" href="/vorschau/editorial/"><h2>JR Editorial</h2><span>↗</span></a>
+ <a id="editorial" class="editorialLink row" href="/vorschau/editorial/"><h2>JR Editorial</h2><span>↗</span></a>
  <a class="editorialLink row experimentLink" href="/vorschau/experimental/"><h2>Experimental</h2><span>↗</span></a>
  <Persona/>
 </Preview>
@@ -98,6 +98,16 @@ const paths=[['Collection','#collection'],['Experimental','/vorschau/experimenta
   const show=()=>pieces.forEach(p=>p.classList.toggle('selected',p===piece))
   piece.onfocus=show;piece.onpointerenter=show
  }
+ function restoreProject(){
+  const target=location.hash.slice(1).replace(/^return-work-/,'work-')
+  const piece=Array.from(pieces).find(item=>item.id===target)
+  if(!piece)return
+  piece.focus({preventScroll:true})
+  piece.scrollIntoView({block:'center',behavior:'instant'})
+ }
+ window.addEventListener('hashchange',restoreProject)
+ window.addEventListener('pageshow',restoreProject)
+ restoreProject()
  refresh()
  import('../../scripts/casket').then(module=>{
   draw=module.setup(canvas);refresh();stage.classList.add('rendered')

@@ -54,3 +54,10 @@ for(const post of feed){
  assert(editorial.includes('datetime="'+post.date+'"'),post.title)
 }
 console.log(feed.length+' Substack article destinations and dates verified.')
+
+for(const route of ['/','/vorschau/','/vorschau/studie/','/vorschau/experience/']){
+ const page=pages.get(route)
+ for(const id of ['home','jewel','collection','services','pillars','editorial','about','contact']){
+  assert(page?.ids.includes(id),route+' missing landing section '+id)
+ }
+}
